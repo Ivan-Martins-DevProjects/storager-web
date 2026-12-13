@@ -66,12 +66,12 @@ e API na mesma origem.
 O `docker-compose.yml` usa a network externa compartilhada com o backend:
 
 ```bash
-docker network create storager-net
-docker compose up -d --build
+./start.sh
 ```
 
-O frontend publica a porta `8080` no host e acessa o backend pelo alias
-interno `backend:8080`.
+O `start.sh` garante a network compartilhada e executa `docker compose up -d
+--build`. O frontend publica a porta `8080` no host e acessa o backend pelo
+alias interno `backend:8080`.
 
 ## CI/CD
 
@@ -84,8 +84,8 @@ Ele:
 2. abre SSH em `ssh.ivandev.cloud` via Cloudflare Access/Tunnel;
 3. entra na pasta deste repositório no servidor;
 4. atualiza o repositório para `origin/main`;
-5. garante a network `storager-net`;
-6. executa `docker compose up -d --build`.
+5. entra no diretório e executa `./start.sh`, que garante a network e roda
+   `docker compose up -d --build`.
 
 Cada repositório possui seu próprio workflow e faz deploy apenas de si mesmo.
 
