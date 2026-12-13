@@ -1,0 +1,17 @@
+.status {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.875rem;
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-sm);
+  background: var(--c-surface-raised);
+  color: var(--c-text-secondary);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.spinner--dark {
+  border-color: rgba(27, 58, 45, 0.2);
+  border-top-color: var(--c-forest);
+}

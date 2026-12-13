@@ -1,0 +1,119 @@
+<div class="login-layout">
+  <aside class="brand" aria-hidden="true">
+    <div class="brand__glow brand__glow--top"></div>
+    <div class="brand__glow brand__glow--bottom"></div>
+    <span class="brand__watermark">S</span>
+    <div class="brand__content">
+      <span class="material-symbols-outlined brand__icon">mark_email_read</span>
+      <h1 class="brand__name">Storager</h1>
+      <p class="brand__tagline">Confirme seu e-mail para ativar sua conta com segurança.</p>
+    </div>
+  </aside>
+
+  <main class="panel">
+    <div class="card">
+      @if (isVerifyingToken()) {
+        <div class="card__header">
+          <h2>Confirmação de e-mail</h2>
+          <p>Estamos validando o link enviado para o seu e-mail.</p>
+        </div>
+
+        @if (status() === 'verifying') {
+          <div class="status" role="status" aria-live="polite">
+            <span class="spinner spinner--dark" aria-hidden="true"></span>
+            <span>Confirmando seu e-mail...</span>
+          </div>
+        } @else if (status() === 'verified') {
+          <div class="success" role="status" aria-live="polite">
+            <span class="material-symbols-outlined success__icon" aria-hidden="true"
+              >check_circle</span
+            >
+            <span>E-mail confirmado com sucesso. Sua conta já está ativa.</span>
+          </div>
+
+          <p class="toggle">
+            <a routerLink="/login" class="toggle__link">Ir para o login</a>
+          </p>
+        }
+      } @else {
+        <div class="card__header">
+          <h2>Confirme seu e-mail</h2>
+          <p>
+            Enviamos um link de confirmação no cadastro. Se o link expirou ou não chegou, solicite
+            um novo abaixo.
+          </p>
+        </div>
+      }
+
+      @if (error()) {
+        <div class="error" role="alert" aria-live="assertive">
+          <span class="material-symbols-outlined error__icon" aria-hidden="true">error</span>
+          <span>{{ errorMessage() }}</span>
+        </div>
+      }
+
+      @if (!isVerifyingToken() || status() === 'error') {
+        @if (resendSent()) {
+          <div class="success" role="status" aria-live="polite">
+            <span class="material-symbols-outlined success__icon" aria-hidden="true"
+              >mark_email_read</span
+            >
+            <span>
+              Se houver uma conta pendente com esse e-mail, enviamos um novo link. Ele vale por 24
+              horas.
+            </span>
+          </div>
+        } @else {
+          <form
+            #resendForm="ngForm"
+            (ngSubmit)="resend()"
+            class="form"
+            aria-label="Formulário de reenvio de confirmação"
+            novalidate
+          >
+            <div class="field">
+              <label for="verification-email">E-mail usado no cadastro</label>
+              <input
+                id="verification-email"
+                type="email"
+                name="email"
+                [(ngModel)]="email"
+                #emailField="ngModel"
+                required
+                placeholder="seu@email.com"
+                autocomplete="email"
+                [attr.aria-invalid]="emailField.invalid && emailField.touched ? true : null"
+                [attr.aria-describedby]="
+                  emailField.invalid && emailField.touched ? 'verification-email-error' : null
+                "
+              />
+              @if (emailField.invalid && emailField.touched) {
+                <span id="verification-email-error" class="field__error" role="alert"
+                  >Informe um e-mail válido.</span
+                >
+              }
+            </div>
+
+            <button
+              type="submit"
+              class="btn"
+              [disabled]="resendForm.invalid || loading()"
+              [attr.aria-busy]="loading() || null"
+            >
+              @if (loading()) {
+                <span class="spinner" aria-hidden="true"></span>
+              }
+              {{ loading() ? 'Enviando...' : 'Reenviar link de confirmação' }}
+            </button>
+          </form>
+        }
+      }
+
+      @if (!(isVerifyingToken() && status() === 'verified')) {
+        <p class="toggle">
+          <a routerLink="/login" class="toggle__link">Voltar para o login</a>
+        </p>
+      }
+    </div>
+  </main>
+</div>
