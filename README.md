@@ -1,0 +1,73 @@
+# Storager — Frontend (Angular)
+
+SPA do Storager para controle de estoque, contagens, categorias, usuários,
+permissões, notificações e tutoriais guiados.
+
+## Requisitos
+
+- Node.js 24+
+- npm 10+
+
+## Configuração
+
+```bash
+cp .env.example .env
+```
+
+Variáveis principais:
+
+| Variável | Descrição |
+|---|---|
+| `BACKEND_URL` | URL do backend usada pelo proxy `/api/v1` (dev) e pelo Nginx (prod). |
+| `NG_CLI_ANALYTICS` | Desativa telemetria do Angular CLI. |
+| `CHOKIDAR_USEPOLLING` | Habilita polling em containers (necessário em Docker). |
+
+## Desenvolvimento local
+
+```bash
+npm ci
+npm start
+```
+
+A aplicação sobe em `http://localhost:4200` e encaminha `/api/v1` para
+`BACKEND_URL` (padrão `http://localhost:8080`).
+
+## Testes e build
+
+```bash
+npm test -- --watch=false
+npm run build
+```
+
+O build de produção é gerado em `dist/frontend/browser`.
+
+## Docker
+
+### Desenvolvimento
+
+```bash
+docker build -f Dockerfile.dev -t storager-frontend-dev .
+docker run --rm -p 4200:4200 --env-file .env \
+  -v "$PWD:/app" -v /app/node_modules storager-frontend-dev
+```
+
+### Produção
+
+```bash
+docker build -f Dockerfile.prod -t storager-frontend .
+docker run --rm -p 8080:80 -e BACKEND_URL=http://backend:8080 storager-frontend
+```
+
+O Nginx serve a SPA e encaminha `/api/` para `BACKEND_URL`, mantendo frontend
+e API na mesma origem.
+
+## Estrutura
+
+```text
+src/app/components/   componentes compartilhados
+src/app/modules/      páginas por domínio (login, dashboard, estoque, contagem, configurações)
+src/app/services/     clientes HTTP e estado de autenticação
+src/styles.css        tokens e estilos globais
+public/               ícones, manifest e favicon
+deploy/               template do Nginx para produção
+```

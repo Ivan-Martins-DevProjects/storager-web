@@ -1,0 +1,22 @@
+# Desenvolvimento — frontend Storager (Angular)
+#
+# Uso:
+#   docker build -f Dockerfile.dev -t storager-frontend-dev .
+#   docker run --rm -p 4200:4200 --env-file .env \
+#     -v "$PWD:/app" -v /app/node_modules storager-frontend-dev
+
+FROM node:24-alpine
+
+ENV NG_CLI_ANALYTICS=false \
+    CHOKIDAR_USEPOLLING=true
+
+WORKDIR /app
+
+COPY package.json package-lock.json ./
+RUN npm ci
+
+COPY . .
+
+EXPOSE 4200
+
+CMD ["npx", "ng", "serve", "--host", "0.0.0.0", "--port", "4200", "--poll", "500"]

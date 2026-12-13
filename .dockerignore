@@ -1,0 +1,15 @@
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+node_modules
+dist
+.angular
+.cache
+coverage
+*.log
+.vscode
+README.md
+Dockerfile.dev
+Dockerfile.prod
