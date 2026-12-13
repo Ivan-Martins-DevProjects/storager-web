@@ -1,0 +1,253 @@
+<div class="login-layout">
+  <aside class="brand" aria-hidden="true">
+    <div class="brand__glow brand__glow--top"></div>
+    <div class="brand__glow brand__glow--bottom"></div>
+    <span class="brand__watermark">S</span>
+    <div class="brand__content">
+      <span class="material-symbols-outlined brand__icon">warehouse</span>
+      <h1 class="brand__name">Storager</h1>
+      <p class="brand__tagline">
+        Gerencie os recursos da sua organização com eficiência e transparência.
+      </p>
+    </div>
+  </aside>
+
+  <main class="panel">
+    <div class="card">
+      <div class="card__header">
+        <h2>{{ isLoginMode() ? 'Bem-vindo de volta' : 'Criar sua empresa' }}</h2>
+        <p>
+          {{
+            isLoginMode()
+              ? 'Entre com suas credenciais para acessar o sistema.'
+              : 'Cadastre sua organização e o usuário administrador.'
+          }}
+        </p>
+      </div>
+
+      @if (isLoginMode()) {
+        <form
+          #loginForm="ngForm"
+          (ngSubmit)="doLogin()"
+          class="form"
+          aria-label="Formulário de login"
+          novalidate
+        >
+          <div class="field">
+            <label for="email">Email</label>
+            <input
+              id="email"
+              type="email"
+              name="email"
+              [(ngModel)]="email"
+              #emailField="ngModel"
+              required
+              placeholder="seu@email.com"
+              autocomplete="email"
+              [attr.aria-invalid]="emailField.invalid && emailField.touched ? true : null"
+              [attr.aria-describedby]="
+                emailField.invalid && emailField.touched ? 'email-error' : null
+              "
+            />
+            @if (emailField.invalid && emailField.touched) {
+              <span id="email-error" class="field__error" role="alert">Email é obrigatório.</span>
+            }
+          </div>
+
+          <div class="field">
+            <label for="password">Senha</label>
+            <input
+              id="password"
+              type="password"
+              name="password"
+              [(ngModel)]="password"
+              #passwordField="ngModel"
+              required
+              placeholder="Sua senha"
+              autocomplete="current-password"
+              [attr.aria-invalid]="passwordField.invalid && passwordField.touched ? true : null"
+              [attr.aria-describedby]="
+                passwordField.invalid && passwordField.touched ? 'password-error' : null
+              "
+            />
+            @if (passwordField.invalid && passwordField.touched) {
+              <span id="password-error" class="field__error" role="alert"
+                >Senha é obrigatória.</span
+              >
+            }
+          </div>
+
+          <div class="forgot">
+            <a routerLink="/verificar-email" class="toggle__link">Reenviar verificação</a>
+            <a routerLink="/recuperar-senha" class="toggle__link">Esqueci minha senha</a>
+          </div>
+
+          @if (error()) {
+            <div class="error" role="alert" aria-live="assertive">
+              <span class="material-symbols-outlined error__icon" aria-hidden="true">error</span>
+              <span>{{ errorMessage() }}</span>
+            </div>
+          }
+
+          <button
+            type="submit"
+            class="btn"
+            [disabled]="loginForm.invalid || loading()"
+            [attr.aria-busy]="loading() || null"
+          >
+            @if (loading()) {
+              <span class="spinner" aria-hidden="true"></span>
+            }
+            {{ loading() ? 'Entrando...' : 'Entrar' }}
+          </button>
+        </form>
+
+        <p class="toggle">
+          Ainda não tem uma empresa cadastrada?
+          <button
+            type="button"
+            class="toggle__link"
+            (click)="toggleMode()"
+            [attr.aria-label]="isLoginMode() ? 'Criar uma nova empresa' : 'Fazer login'"
+          >
+            Criar empresa
+          </button>
+        </p>
+      } @else {
+        <form
+          #registerForm="ngForm"
+          (ngSubmit)="doRegister()"
+          class="form"
+          aria-label="Formulário de cadastro"
+          novalidate
+        >
+          <div class="field">
+            <label for="organization-name">Nome da empresa</label>
+            <input
+              id="organization-name"
+              type="text"
+              name="organizationName"
+              [(ngModel)]="organizationName"
+              #organizationField="ngModel"
+              required
+              placeholder="Nome da sua empresa ou ONG"
+              autocomplete="organization"
+              [attr.aria-invalid]="
+                organizationField.invalid && organizationField.touched ? true : null
+              "
+              [attr.aria-describedby]="
+                organizationField.invalid && organizationField.touched
+                  ? 'organization-name-error'
+                  : null
+              "
+            />
+            @if (organizationField.invalid && organizationField.touched) {
+              <span id="organization-name-error" class="field__error" role="alert"
+                >Nome da empresa é obrigatório.</span
+              >
+            }
+          </div>
+
+          <div class="field">
+            <label for="name">Seu nome (administrador)</label>
+            <input
+              id="name"
+              type="text"
+              name="name"
+              [(ngModel)]="name"
+              #nameField="ngModel"
+              required
+              placeholder="Seu nome completo"
+              autocomplete="name"
+              [attr.aria-invalid]="nameField.invalid && nameField.touched ? true : null"
+              [attr.aria-describedby]="nameField.invalid && nameField.touched ? 'name-error' : null"
+            />
+            @if (nameField.invalid && nameField.touched) {
+              <span id="name-error" class="field__error" role="alert">Nome é obrigatório.</span>
+            }
+          </div>
+
+          <div class="field">
+            <label for="reg-email">Email</label>
+            <input
+              id="reg-email"
+              type="email"
+              name="email"
+              [(ngModel)]="email"
+              #regEmailField="ngModel"
+              required
+              placeholder="seu@email.com"
+              autocomplete="email"
+              [attr.aria-invalid]="regEmailField.invalid && regEmailField.touched ? true : null"
+              [attr.aria-describedby]="
+                regEmailField.invalid && regEmailField.touched ? 'reg-email-error' : null
+              "
+            />
+            @if (regEmailField.invalid && regEmailField.touched) {
+              <span id="reg-email-error" class="field__error" role="alert"
+                >Email é obrigatório.</span
+              >
+            }
+          </div>
+
+          <div class="field">
+            <label for="reg-password">Senha</label>
+            <input
+              id="reg-password"
+              type="password"
+              name="password"
+              [(ngModel)]="password"
+              #regPasswordField="ngModel"
+              required
+              minlength="8"
+              placeholder="Mínimo 8 caracteres"
+              autocomplete="new-password"
+              [attr.aria-invalid]="
+                regPasswordField.invalid && regPasswordField.touched ? true : null
+              "
+              [attr.aria-describedby]="
+                regPasswordField.invalid && regPasswordField.touched ? 'reg-password-error' : null
+              "
+            />
+            @if (regPasswordField.invalid && regPasswordField.touched) {
+              <span id="reg-password-error" class="field__error" role="alert"
+                >Senha deve ter no mínimo 8 caracteres.</span
+              >
+            }
+          </div>
+
+          @if (error()) {
+            <div class="error" role="alert" aria-live="assertive">
+              <span class="material-symbols-outlined error__icon" aria-hidden="true">error</span>
+              <span>{{ errorMessage() }}</span>
+            </div>
+          }
+
+          <button
+            type="submit"
+            class="btn"
+            [disabled]="registerForm.invalid || loading()"
+            [attr.aria-busy]="loading() || null"
+          >
+            @if (loading()) {
+              <span class="spinner" aria-hidden="true"></span>
+            }
+            {{ loading() ? 'Criando empresa...' : 'Criar empresa' }}
+          </button>
+        </form>
+
+        <p class="toggle">
+          Já tem uma empresa cadastrada?
+          <button
+            type="button"
+            class="toggle__link"
+            (click)="toggleMode()"
+            [attr.aria-label]="isLoginMode() ? 'Criar uma nova empresa' : 'Fazer login'"
+          >
+            Entrar
+          </button>
+        </p>
+      }
+    </div>
+  </main>
+</div>
