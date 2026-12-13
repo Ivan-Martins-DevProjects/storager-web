@@ -1,0 +1,69 @@
+@if (active()) {
+  <div
+    class="tutorial__blocker"
+    [class.tutorial__blocker--dim]="!targetFound()"
+    aria-hidden="true"
+  ></div>
+
+  @if (spotlightStyle(); as spotlight) {
+    <div class="tutorial__spotlight" [style]="spotlight" aria-hidden="true"></div>
+  }
+
+  <section
+    #balloon
+    class="tutorial__balloon"
+    [style]="balloonStyle()"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="tutorial-title"
+    aria-describedby="tutorial-text"
+    tabindex="-1"
+  >
+    <header class="tutorial__header">
+      <span class="tutorial__icon" aria-hidden="true">
+        <span class="material-symbols-outlined">{{ step().icon }}</span>
+      </span>
+      <span class="tutorial__count">Passo {{ stepIndex() + 1 }} de {{ steps().length }}</span>
+    </header>
+
+    <h2 id="tutorial-title" class="tutorial__title">{{ step().title }}</h2>
+    <p id="tutorial-text" class="tutorial__text">{{ step().description }}</p>
+
+    <div class="tutorial__dots" aria-hidden="true">
+      @for (item of steps(); track $index) {
+        <span class="tutorial__dot" [class.is-active]="$index === stepIndex()"></span>
+      }
+    </div>
+
+    <footer class="tutorial__footer">
+      <button class="tutorial__skip" type="button" [disabled]="saving()" (click)="skip()">
+        Pular tutorial
+      </button>
+
+      <div class="tutorial__actions">
+        @if (stepIndex() > 0) {
+          <button
+            class="tutorial__button tutorial__button--ghost"
+            type="button"
+            [disabled]="saving()"
+            (click)="previous()"
+          >
+            Voltar
+          </button>
+        }
+
+        <button
+          class="tutorial__button tutorial__button--primary"
+          type="button"
+          [disabled]="saving()"
+          (click)="next()"
+        >
+          {{ isLast() ? 'Concluir' : 'Próximo' }}
+          <span class="material-symbols-outlined" aria-hidden="true">
+            {{ isLast() ? 'check' : 'arrow_forward' }}
+          </span>
+        </button>
+      </div>
+    </footer>
+  </section>
+}
