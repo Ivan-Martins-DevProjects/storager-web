@@ -1,0 +1,92 @@
+<div class="modal-overlay" (click)="close()">
+  <section
+    class="picker-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="user-picker-title"
+    (click)="$event.stopPropagation()"
+  >
+    <header class="picker-modal__header">
+      <div>
+        <p class="picker-modal__eyebrow">Destinatários</p>
+        <h2 id="user-picker-title">Escolher usuários</h2>
+        <p>{{ title() }}</p>
+      </div>
+
+      <button type="button" class="picker-modal__close" aria-label="Fechar" (click)="close()">
+        &times;
+      </button>
+    </header>
+
+    <div class="picker-modal__toolbar">
+      <div class="picker-search">
+        <span class="material-symbols-outlined" aria-hidden="true">search</span>
+        <input
+          type="search"
+          placeholder="Pesquisar por nome ou e-mail..."
+          aria-label="Pesquisar usuários"
+          [value]="search()"
+          (input)="onSearch($any($event.target).value)"
+        />
+      </div>
+
+      <div class="picker-modal__bulk">
+        <button type="button" class="link-button" (click)="selectPage()">Selecionar página</button>
+        <button type="button" class="link-button" (click)="clearSelection()">Limpar</button>
+      </div>
+    </div>
+
+    <div class="picker-modal__body">
+      @if (loading()) {
+        <div class="picker-loading" role="status" aria-live="polite">
+          <span class="spinner" aria-hidden="true"></span>
+          <span>Carregando usuários...</span>
+        </div>
+      } @else if (users().length === 0) {
+        <div class="picker-empty">
+          <span class="material-symbols-outlined" aria-hidden="true">person_search</span>
+          <p>Nenhum usuário encontrado.</p>
+        </div>
+      } @else {
+        <ul
+          class="picker-list"
+          role="listbox"
+          aria-multiselectable="true"
+          [attr.aria-label]="title()"
+        >
+          @for (user of users(); track user.id) {
+            <li role="option" [attr.aria-selected]="isSelected(user.id)">
+              <label class="picker-user">
+                <input type="checkbox" [checked]="isSelected(user.id)" (change)="toggle(user)" />
+                <span class="picker-user__text">
+                  <span class="picker-user__name">{{ user.name }}</span>
+                  <span class="picker-user__email">{{ user.email }}</span>
+                </span>
+                <span class="material-symbols-outlined picker-user__state" aria-hidden="true">{{
+                  isSelected(user.id) ? 'check_circle' : 'add_circle'
+                }}</span>
+              </label>
+            </li>
+          }
+        </ul>
+      }
+    </div>
+
+    @if (!loading() && totalPages() > 1) {
+      <app-pagination
+        [currentPage]="page()"
+        [totalPages]="totalPages()"
+        (pageChange)="changePage($event)"
+      />
+    }
+
+    <footer class="picker-modal__footer">
+      <span>{{ selectedCount() }} selecionado(s)</span>
+
+      <div>
+        <button type="button" class="btn" (click)="close()">Cancelar</button>
+        <button type="button" class="btn btn-primary" (click)="apply()">Aplicar seleção</button>
+      </div>
+    </footer>
+  </section>
+</div>

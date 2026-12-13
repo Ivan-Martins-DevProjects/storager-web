@@ -1,0 +1,115 @@
+<app-success-modal
+  [title]="successTitle()"
+  [message]="successMessage()"
+  (closed)="closeSuccessModal()"
+/>
+
+<div class="notifications-page">
+  @if (unauthorized()) {
+    <app-unauthorized-content />
+  } @else if (loading()) {
+    <div class="loading" role="status" aria-live="polite">
+      <span class="spinner" aria-hidden="true"></span>
+      <p>Carregando notificações...</p>
+    </div>
+  } @else {
+    <header class="page-header">
+      <div>
+        <p class="eyebrow">Configurações</p>
+        <h1>Notificações</h1>
+        <p class="subtitle">
+          Escolha quais usuários recebem cada aviso de movimentação de estoque. Use o botão de cada
+          notificação para pesquisar e selecionar os destinatários.
+        </p>
+      </div>
+
+      <button
+        class="btn btn-primary"
+        type="button"
+        data-tour="notifications-save"
+        [disabled]="saving()"
+        [attr.aria-busy]="saving() || null"
+        (click)="save()"
+      >
+        @if (saving()) {
+          <span class="spinner" aria-hidden="true"></span>
+        }
+        {{ saving() ? 'Salvando...' : 'Salvar notificações' }}
+      </button>
+    </header>
+
+    <div class="notification-grid" data-tour="notifications-grid">
+      @for (type of types(); track type.type) {
+        <article
+          class="notification-card"
+          [attr.data-tour]="$index === 0 ? 'notifications-first' : null"
+        >
+          <header class="notification-card__header">
+            <span class="notification-card__icon material-symbols-outlined" aria-hidden="true">
+              {{ iconFor(type.type) }}
+            </span>
+
+            <div>
+              <h2>{{ type.label }}</h2>
+              <p>{{ descriptionFor(type.type) }}</p>
+            </div>
+          </header>
+
+          <div class="notification-card__actions">
+            <span>{{ selectedFor(type.type).length }} selecionado(s)</span>
+          </div>
+
+          <div class="selected-users">
+            @if (selectedUsersFor(type.type).length === 0) {
+              <p class="selected-users__empty">Nenhum usuário selecionado.</p>
+            } @else {
+              @for (user of selectedUsersFor(type.type); track user.id) {
+                <span class="user-chip">
+                  <span class="material-symbols-outlined" aria-hidden="true">person</span>
+                  {{ user.name }}
+                </span>
+              }
+            }
+          </div>
+
+          <footer class="notification-card__footer">
+            <button
+              type="button"
+              class="btn"
+              [attr.data-tour]="$index === 0 ? 'notifications-picker' : null"
+              (click)="openPicker(type)"
+            >
+              <span class="material-symbols-outlined" aria-hidden="true">person_add</span>
+              Escolher usuários
+            </button>
+          </footer>
+        </article>
+      }
+    </div>
+
+    <div class="actions">
+      <button
+        class="btn btn-primary"
+        type="button"
+        data-tour="notifications-save"
+        [disabled]="saving()"
+        [attr.aria-busy]="saving() || null"
+        (click)="save()"
+      >
+        @if (saving()) {
+          <span class="spinner" aria-hidden="true"></span>
+        }
+        {{ saving() ? 'Salvando...' : 'Salvar notificações' }}
+      </button>
+    </div>
+  }
+</div>
+
+@if (pickerType(); as type) {
+  <app-user-picker-modal
+    [title]="type.label"
+    [selectedUsers]="selectedUsersFor(type.type)"
+    (applied)="applyUsers(type, $event)"
+    (closed)="closePicker()"
+  />
+}
