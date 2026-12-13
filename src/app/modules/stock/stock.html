@@ -1,0 +1,212 @@
+<app-create-modal
+  #createModal
+  title="Criar novo item"
+  confirmBtnTitle="Confirmar registro"
+  [categories]="categories()"
+  (submitted)="createStock($event)"
+/>
+
+<app-create-modal
+  #editModal
+  title="Editar item"
+  confirmBtnTitle="Confirmar alteração"
+  [received]="this.formData()"
+  [categories]="categories()"
+  (submitted)="createStock($event)"
+/>
+
+<app-success-modal
+  [title]="successTitle()"
+  [message]="successMessage()"
+  (closed)="closeSuccessModal()"
+/>
+
+<div class="content">
+  @if (unauthorized()) {
+    <app-unauthorized-content />
+  } @else if (loading()) {
+    <div class="loading" role="status" aria-live="polite">
+      <span class="spinner" aria-hidden="true"></span>
+      <p class="loading__text">Carregando seu estoque...</p>
+      <p class="loading__hint">Só um instante, já buscamos as categorias para você</p>
+    </div>
+  } @else {
+    <header class="header">
+      <div class="header-copy">
+        <p class="eyebrow">Visão geral</p>
+        <h1>Estoque</h1>
+        <p class="subtitle">Itens cadastrados no estoque e suas categorias</p>
+      </div>
+
+      <button
+        class="primary-button"
+        type="button"
+        data-tour="stock-add"
+        (click)="openCreateStockItemModal()"
+      >
+        <span class="material-symbols-outlined" aria-hidden="true">add</span>
+        Adicionar item
+      </button>
+    </header>
+
+    @if (stockTypes().length === 0 && !showTutorialMock()) {
+      <app-empty-state
+        title="Nenhum item encontrado"
+        description="Não existem itens cadastrados no estoque."
+        actionLabel="Adicionar item"
+        (action)="openCreateStockItemModal()"
+      />
+    } @else {
+      <div class="toolbar" data-tour="stock-filters">
+        <div class="control control--name">
+          <label for="filter-name"> Filtrar por nome </label>
+
+          <div class="search-input">
+            <span class="material-symbols-outlined" aria-hidden="true"> search </span>
+
+            <input
+              id="filter-name"
+              type="search"
+              placeholder="Pesquisar item..."
+              [value]="nameFilter()"
+              (input)="nameFilter.set($any($event.target).value)"
+            />
+          </div>
+        </div>
+
+        <div class="control control--category">
+          <label> Filtrar por categoria </label>
+
+          <app-custom-select
+            [options]="categoryOptions()"
+            [value]="categoryFilter()"
+            placeholder="Todas as categorias"
+            ariaLabel="Filtrar por categoria"
+            (valueChange)="onCategoryFilterChange($event)"
+          />
+        </div>
+
+        <div class="control control--sort">
+          <label> Ordenar por nome </label>
+
+          <app-custom-select
+            [options]="sortOptions"
+            [value]="sortOrder()"
+            ariaLabel="Ordenar por nome"
+            (valueChange)="onSortChange($event)"
+          />
+        </div>
+      </div>
+
+      <div class="items">
+        @if (stockTypes().length === 0) {
+          <div class="card-item" data-tour="stock-first-item" aria-label="Item de exemplo">
+            <div class="card-info">
+              <div class="item-quantity" aria-label="Quantidade em estoque: 12">12</div>
+
+              <div class="detail-info">
+                <span class="name">Item de exemplo</span>
+                <span class="description">
+                  Este cartão é uma demonstração usada pelo tutorial.
+                </span>
+                <span class="category-tag">Exemplo</span>
+              </div>
+            </div>
+
+            <div class="card-actions">
+              <button
+                class="edit"
+                type="button"
+                data-tour="stock-edit"
+                aria-label="Editar item de exemplo"
+              >
+                <span class="material-symbols-outlined" aria-hidden="true">edit_square</span>
+              </button>
+
+              <button
+                class="exclude"
+                type="button"
+                data-tour="stock-delete"
+                aria-label="Excluir item de exemplo"
+              >
+                <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+              </button>
+            </div>
+          </div>
+        } @else if (filteredStockTypes().length === 0) {
+          <app-empty-state
+            title="Nenhum resultado encontrado"
+            description="Não encontramos nenhum item com esse nome. Tente outra pesquisa."
+            (action)="openCreateStockItemModal()"
+          />
+        } @else {
+          @for (item of filteredStockTypes(); track item.id) {
+            <div
+              class="card-item"
+              role="button"
+              tabindex="0"
+              [attr.data-tour]="$index === 0 ? 'stock-first-item' : null"
+              (click)="openStockType(item)"
+              (keydown.enter)="openStockType(item)"
+            >
+              <div class="card-info">
+                <div
+                  class="item-quantity"
+                  [attr.aria-label]="'Quantidade em estoque: ' + (item.quantity ?? 0)"
+                >
+                  {{ item.quantity ?? 0 }}
+                </div>
+
+                <div class="detail-info">
+                  <span class="name">
+                    {{ item.name }}
+                  </span>
+
+                  <span class="description">
+                    {{ item.description }}
+                  </span>
+
+                  @if (item.category_id) {
+                    <span class="category-tag">{{ categoryName(item.category_id) }}</span>
+                  }
+                </div>
+              </div>
+
+              <div class="card-actions">
+                <button
+                  class="edit"
+                  type="button"
+                  [attr.data-tour]="$index === 0 ? 'stock-edit' : null"
+                  (click)="$event.stopPropagation(); setEditData(item)"
+                  aria-label="Editar categoria"
+                >
+                  <span class="material-symbols-outlined" aria-hidden="true"> edit_square </span>
+                </button>
+
+                @if (canDelete()) {
+                  <button
+                    class="exclude"
+                    type="button"
+                    [attr.data-tour]="$index === 0 ? 'stock-delete' : null"
+                    (click)="$event.stopPropagation(); deleteStockItem(item)"
+                    aria-label="Excluir item"
+                  >
+                    <span class="material-symbols-outlined" aria-hidden="true"> delete </span>
+                  </button>
+                }
+              </div>
+            </div>
+          }
+        }
+      </div>
+
+      @if (totalPages() > 1) {
+        <app-pagination
+          [currentPage]="page()"
+          [totalPages]="totalPages()"
+          (pageChange)="changePage($event)"
+        />
+      }
+    }
+  }
+</div>

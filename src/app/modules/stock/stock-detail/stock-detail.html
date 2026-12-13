@@ -1,0 +1,152 @@
+<div class="content">
+  <a class="back-link" routerLink="/estoque">
+    <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+    Voltar para estoque
+  </a>
+
+  @if (unauthorized()) {
+    <app-unauthorized-content />
+  } @else if (loading() && !item()) {
+    <div class="loading" role="status" aria-live="polite">
+      <span class="spinner" aria-hidden="true"></span>
+      <p>Carregando item do estoque...</p>
+    </div>
+  } @else if (item(); as stockItem) {
+    <header class="header">
+      <div>
+        <p class="eyebrow">Item do estoque</p>
+        <h1>{{ stockItem.name }}</h1>
+        <p class="subtitle">
+          {{ stockItem.category?.name || 'Sem categoria' }} •
+          {{ stockItem.description || 'Sem descrição' }}
+        </p>
+      </div>
+    </header>
+
+    <section class="summary" aria-label="Resumo do item" data-tour="item-summary">
+      <article class="summary-card">
+        <span class="summary-card__label">Em estoque</span>
+        <strong>{{ stockItem.quantity }}</strong>
+        <span class="summary-card__hint">unidades</span>
+      </article>
+
+      <article class="summary-card">
+        <span class="summary-card__label">Movimentações</span>
+        <strong>{{ totalMovements() }}</strong>
+        <span class="summary-card__hint">no período</span>
+      </article>
+
+      <article class="summary-card">
+        <span class="summary-card__label">Última movimentação</span>
+        <strong class="summary-card__date">{{ formatDate(lastMovementDate()) }}</strong>
+        <span class="summary-card__hint">entrada mais recente</span>
+      </article>
+    </section>
+
+    <section class="toolbar" aria-label="Busca e ordenação" data-tour="item-sort">
+      <div class="sort-control">
+        <span>Ordenar por</span>
+        <app-custom-select
+          [options]="sortOptions"
+          [value]="sort()"
+          ariaLabel="Ordenar por"
+          (valueChange)="updateSort($event)"
+        />
+      </div>
+    </section>
+
+    <section class="filter-panel" aria-label="Filtros das movimentações" data-tour="item-filters">
+      <div class="filter-panel__heading">
+        <h2>Filtrar por período</h2>
+        <button type="button" class="secondary btn-sm" (click)="clearFilters()">
+          Limpar filtros
+        </button>
+      </div>
+
+      <div class="filter-grid">
+        <label class="filter-field">
+          Data inicial
+          <input type="date" [ngModel]="dateFrom()" (ngModelChange)="dateFrom.set($event)" />
+        </label>
+
+        <label class="filter-field">
+          Data final
+          <input type="date" [ngModel]="dateTo()" (ngModelChange)="dateTo.set($event)" />
+        </label>
+      </div>
+
+      <div class="filter-actions">
+        <button type="button" class="primary-button" (click)="applyFilters()">Filtrar</button>
+      </div>
+    </section>
+
+    <section class="list-card" aria-live="polite" data-tour="item-movements">
+      <div class="list-heading">
+        <span>
+          {{ totalMovements() }}
+          {{ totalMovements() === 1 ? 'movimentação' : 'movimentações' }}
+        </span>
+        <span>Movimento / saldo</span>
+      </div>
+
+      @if (sortedMovements().length === 0) {
+        <div class="empty">
+          <span class="material-symbols-outlined" aria-hidden="true">inventory_2</span>
+          <strong>Nenhuma movimentação encontrada</strong>
+          <p>Registre uma entrada ou ajuste o período para ver outras movimentações.</p>
+        </div>
+      } @else {
+        @for (movement of sortedMovements(); track movement.id) {
+          <article
+            class="movement-row"
+            [attr.data-tour]="$index === 0 ? 'item-first-movement' : null"
+          >
+            <div
+              class="movement-icon"
+              [class.movement-icon--process]="movement.source === 'process'"
+              aria-hidden="true"
+            >
+              <span class="material-symbols-outlined">{{ sourceIcon(movement) }}</span>
+            </div>
+
+            <div class="movement-info">
+              <div class="movement-info__top">
+                <strong>{{ sourceLabel(movement) }}</strong>
+                <span class="badge" [class.badge--process]="movement.source === 'process'">
+                  {{ movement.source === 'process' ? 'Processo' : 'Individual' }}
+                </span>
+                <span
+                  class="badge"
+                  [class.badge--exit]="movement.direction === 'exit'"
+                  [class.badge--entry]="movement.direction === 'entry'"
+                >
+                  {{ directionLabel(movement.direction) }}
+                </span>
+              </div>
+              <small>
+                {{ formatDate(movement.date) }} • {{ movement.user_name || 'Usuário' }}
+              </small>
+            </div>
+
+            <div class="quantity" [class.quantity--exit]="movement.direction === 'exit'">
+              <strong>
+                {{ movement.direction === 'exit' ? '-' : '+' }}{{ movement.quantity }}
+              </strong>
+              <span>saldo: {{ movement.balance_after }}</span>
+            </div>
+          </article>
+        }
+      }
+    </section>
+
+    @if (totalPages() > 1) {
+      <div class="list-pagination">
+        <app-pagination
+          [currentPage]="currentPage()"
+          [totalPages]="totalPages()"
+          (pageChange)="changePage($event)"
+        />
+      </div>
+    }
+  }
+</div>

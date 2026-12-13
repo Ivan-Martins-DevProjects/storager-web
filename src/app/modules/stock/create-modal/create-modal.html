@@ -1,0 +1,102 @@
+@if (isOpen()) {
+  <div class="modal-overlay" (click)="closeModal()">
+    <div class="modal-container" data-tour="create-modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div class="header-content">
+          <div class="header-icon">
+            <span>+</span>
+          </div>
+
+          <div class="header-text">
+            <h2>{{ title() }}</h2>
+            <p>
+              {{
+                isEditMode()
+                  ? 'Atualize as informações abaixo para continuar.'
+                  : 'Preencha as informações abaixo para continuar.'
+              }}
+            </p>
+          </div>
+        </div>
+
+        <button type="button" class="close-button" (click)="closeModal()" aria-label="Fechar modal">
+          &times;
+        </button>
+      </div>
+
+      <form class="modal-form" (ngSubmit)="onSubmit()">
+        <!-- Nome -->
+        <div class="form-group" data-tour="create-modal-name">
+          <label for="name">Nome</label>
+
+          <input
+            id="name"
+            type="text"
+            placeholder="Digite o nome"
+            name="name"
+            [(ngModel)]="formData.name"
+            [class.input-error]="errors.name"
+          />
+
+          @if (errors.name) {
+            <span class="error-message">
+              {{ errors.name }}
+            </span>
+          }
+        </div>
+
+        <!-- Descrição -->
+        <div class="form-group" data-tour="create-modal-description">
+          <label for="description">Descrição</label>
+
+          <textarea
+            id="description"
+            placeholder="Adicione uma descrição..."
+            name="description"
+            [(ngModel)]="formData.description"
+            rows="4"
+          ></textarea>
+        </div>
+
+        <!-- Categoria -->
+        @if (showCategory()) {
+          <div class="form-group">
+            <label>Categoria</label>
+
+            <app-custom-select
+              [options]="categoryOptions()"
+              [value]="formData.category_id ?? ''"
+              placeholder="Sem categoria"
+              ariaLabel="Categoria"
+              (valueChange)="onCategoryChange($event)"
+            />
+          </div>
+        }
+
+        <!-- Status -->
+        <div class="form-group form-group--checkbox" data-tour="create-modal-active">
+          <label for="active">
+            <input id="active" type="checkbox" name="active" [(ngModel)]="formData.active" />
+            Ativo
+          </label>
+        </div>
+
+        <!-- Rodapé -->
+        <div class="modal-footer">
+          <button
+            type="button"
+            class="btn-cancel"
+            data-tour="create-modal-cancel"
+            (click)="closeModal()"
+          >
+            Cancelar
+          </button>
+
+          <button type="submit" class="btn-submit" data-tour="create-modal-submit">
+            {{ confirmBtnTitle() }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
