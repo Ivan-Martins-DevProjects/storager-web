@@ -1,0 +1,137 @@
+<div class="page">
+  <header class="dash-header">
+    <div>
+      <h1>Dashboard</h1>
+      <p class="dash-header__sub">
+        Visão geral do seu estoque • {{ totalCategories() }}
+        {{ totalCategories() === 1 ? 'categoria cadastrada' : 'categorias cadastradas' }}
+      </p>
+    </div>
+  </header>
+
+  <div class="stats" role="list" aria-label="Resumo do estoque" data-tour="dashboard-stats">
+    <div class="stat" role="listitem">
+      <div class="stat__icon stat__icon--forest" aria-hidden="true">
+        <span class="material-symbols-outlined">package_2</span>
+      </div>
+      <div class="stat__body">
+        <span class="stat__value">{{ totalItems() }}</span>
+        <span class="stat__label">Itens cadastrados</span>
+      </div>
+    </div>
+    <div class="stat" role="listitem">
+      <div class="stat__icon stat__icon--terra" aria-hidden="true">
+        <span class="material-symbols-outlined">inventory</span>
+      </div>
+      <div class="stat__body">
+        <span class="stat__value">{{ totalUnits() }}</span>
+        <span class="stat__label">Unidades em estoque</span>
+      </div>
+    </div>
+    <div class="stat" role="listitem">
+      <div class="stat__icon stat__icon--danger" aria-hidden="true">
+        <span class="material-symbols-outlined">production_quantity_limits</span>
+      </div>
+      <div class="stat__body">
+        <span class="stat__value">{{ outOfStock() }}</span>
+        <span class="stat__label">Itens sem estoque</span>
+      </div>
+    </div>
+    <div class="stat" role="listitem">
+      <div class="stat__icon stat__icon--warning" aria-hidden="true">
+        <span class="material-symbols-outlined">pending_actions</span>
+      </div>
+      <div class="stat__body">
+        <span class="stat__value">{{ activeProcesses() }}</span>
+        <span class="stat__label">Processos em andamento</span>
+      </div>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="empty" role="status" aria-live="polite">
+      <span class="material-symbols-outlined empty__icon" aria-hidden="true">hourglass_empty</span>
+      <p>Carregando dados...</p>
+    </div>
+  }
+
+  <div class="charts" data-tour="dashboard-charts">
+    <div class="chart-card">
+      <div class="chart-card__header">
+        <h2>Movimentação Mensal</h2>
+      </div>
+      <div
+        class="chart-card__body"
+        role="img"
+        aria-label="Gráfico de linhas mostrando entradas e saídas mensais"
+      >
+        <canvas #lineCanvas></canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-card__header">
+        <h2>Entradas vs Saídas</h2>
+      </div>
+      <div
+        class="chart-card__body"
+        role="img"
+        aria-label="Gráfico de rosca comparando total de entradas e saídas"
+      >
+        <canvas #pieCanvas></canvas>
+      </div>
+    </div>
+  </div>
+
+  <section class="activity" aria-labelledby="recent-heading" data-tour="dashboard-activity">
+    <div class="activity__header">
+      <h2 id="recent-heading">Últimas movimentações</h2>
+    </div>
+    <div class="activity__list">
+      @for (m of recentMovements(); track m.id) {
+        <div class="activity-item" role="listitem">
+          <div
+            class="activity-item__icon"
+            [class.activity-item__icon--entry]="m.direction === 'entry'"
+            [class.activity-item__icon--exit]="m.direction === 'exit'"
+            aria-hidden="true"
+          >
+            <span class="material-symbols-outlined">
+              {{ m.direction === 'entry' ? 'arrow_downward' : 'arrow_upward' }}
+            </span>
+          </div>
+          <div class="activity-item__body">
+            <div class="activity-item__title">{{ m.item_name }}</div>
+            <div class="activity-item__desc">
+              {{ m.process_name ? 'Processo: ' + m.process_name : 'Inserção individual' }} •
+              {{ m.user_name || 'Usuário' }}
+            </div>
+          </div>
+          <div class="activity-item__meta">
+            <span
+              class="activity-item__badge"
+              [class.activity-item__badge--process]="m.source === 'process'"
+            >
+              {{ m.source === 'process' ? 'Processo' : 'Individual' }}
+            </span>
+            <span class="activity-item__date">{{ formatDate(m.date) }}</span>
+          </div>
+          <div
+            class="activity-item__qty"
+            [class.activity-item__qty--entry]="m.direction === 'entry'"
+            [class.activity-item__qty--exit]="m.direction === 'exit'"
+            [attr.aria-label]="
+              (m.direction === 'entry' ? 'Entrada' : 'Saída') + ' de ' + m.quantity + ' unidades'
+            "
+          >
+            {{ m.direction === 'entry' ? '+' : '-' }}{{ m.quantity }}
+          </div>
+        </div>
+      } @empty {
+        <div class="empty" role="status">
+          <span class="material-symbols-outlined empty__icon" aria-hidden="true">inventory_2</span>
+          <p>Nenhuma movimentação registrada.</p>
+        </div>
+      }
+    </div>
+  </section>
+</div>
