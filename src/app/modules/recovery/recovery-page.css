@@ -1,0 +1,19 @@
+/* Estilos específicos da recuperação de senha. O layout base vem de
+   login-page.css, compartilhado via styleUrls. */
+
+.success {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.75rem 0.875rem;
+  border-radius: var(--r-sm);
+  background: var(--c-success-bg);
+  color: var(--c-success);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.success__icon {
+  font-size: 1.125rem;
+  flex-shrink: 0;
+}

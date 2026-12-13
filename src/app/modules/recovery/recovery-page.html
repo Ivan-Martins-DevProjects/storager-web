@@ -1,0 +1,193 @@
+<div class="login-layout">
+  <aside class="brand" aria-hidden="true">
+    <div class="brand__glow brand__glow--top"></div>
+    <div class="brand__glow brand__glow--bottom"></div>
+    <span class="brand__watermark">S</span>
+    <div class="brand__content">
+      <span class="material-symbols-outlined brand__icon">lock_reset</span>
+      <h1 class="brand__name">Storager</h1>
+      <p class="brand__tagline">Recupere o acesso à sua conta com segurança.</p>
+    </div>
+  </aside>
+
+  <main class="panel">
+    <div class="card">
+      @if (isResetMode()) {
+        <div class="card__header">
+          <h2>Criar nova senha</h2>
+          <p>Defina uma nova senha para voltar a acessar sua conta.</p>
+        </div>
+
+        @if (passwordReset()) {
+          <div class="success" role="status" aria-live="polite">
+            <span class="material-symbols-outlined success__icon" aria-hidden="true"
+              >check_circle</span
+            >
+            <span>Senha redefinida com sucesso. Você já pode entrar com a nova senha.</span>
+          </div>
+
+          <p class="toggle">
+            <a routerLink="/login" class="toggle__link">Ir para o login</a>
+          </p>
+        } @else {
+          <form
+            #resetForm="ngForm"
+            (ngSubmit)="doResetPassword()"
+            class="form"
+            aria-label="Formulário de nova senha"
+            novalidate
+          >
+            <div class="field">
+              <label for="new-password">Nova senha</label>
+              <input
+                id="new-password"
+                type="password"
+                name="password"
+                [(ngModel)]="password"
+                #passwordField="ngModel"
+                required
+                minlength="8"
+                placeholder="Mínimo 8 caracteres"
+                autocomplete="new-password"
+                [attr.aria-invalid]="passwordField.invalid && passwordField.touched ? true : null"
+                [attr.aria-describedby]="
+                  passwordField.invalid && passwordField.touched ? 'new-password-error' : null
+                "
+              />
+              @if (passwordField.invalid && passwordField.touched) {
+                <span id="new-password-error" class="field__error" role="alert"
+                  >Senha deve ter no mínimo 8 caracteres.</span
+                >
+              }
+            </div>
+
+            <div class="field">
+              <label for="confirm-password">Confirme a nova senha</label>
+              <input
+                id="confirm-password"
+                type="password"
+                name="confirmPassword"
+                [(ngModel)]="confirmPassword"
+                #confirmPasswordField="ngModel"
+                required
+                placeholder="Repita a nova senha"
+                autocomplete="new-password"
+                [attr.aria-invalid]="
+                  confirmPasswordField.invalid && confirmPasswordField.touched ? true : null
+                "
+                [attr.aria-describedby]="
+                  confirmPasswordField.invalid && confirmPasswordField.touched
+                    ? 'confirm-password-error'
+                    : null
+                "
+              />
+              @if (confirmPasswordField.invalid && confirmPasswordField.touched) {
+                <span id="confirm-password-error" class="field__error" role="alert"
+                  >Confirme a nova senha.</span
+                >
+              }
+            </div>
+
+            @if (error()) {
+              <div class="error" role="alert" aria-live="assertive">
+                <span class="material-symbols-outlined error__icon" aria-hidden="true">error</span>
+                <span>{{ errorMessage() }}</span>
+              </div>
+            }
+
+            <button
+              type="submit"
+              class="btn"
+              [disabled]="resetForm.invalid || loading()"
+              [attr.aria-busy]="loading() || null"
+            >
+              @if (loading()) {
+                <span class="spinner" aria-hidden="true"></span>
+              }
+              {{ loading() ? 'Salvando...' : 'Redefinir senha' }}
+            </button>
+          </form>
+
+          <p class="toggle">
+            <a routerLink="/login" class="toggle__link">Voltar para o login</a>
+          </p>
+        }
+      } @else {
+        <div class="card__header">
+          <h2>Recuperar acesso</h2>
+          <p>Informe o e-mail da sua conta e enviaremos um link para redefinir a senha.</p>
+        </div>
+
+        @if (emailSent()) {
+          <div class="success" role="status" aria-live="polite">
+            <span class="material-symbols-outlined success__icon" aria-hidden="true"
+              >mark_email_read</span
+            >
+            <span>
+              Se houver uma conta com esse e-mail, enviamos um link para redefinir a senha. O link
+              expira em 15 minutos.
+            </span>
+          </div>
+
+          <p class="toggle">
+            <a routerLink="/login" class="toggle__link">Voltar para o login</a>
+          </p>
+        } @else {
+          <form
+            #requestForm="ngForm"
+            (ngSubmit)="requestReset()"
+            class="form"
+            aria-label="Formulário de recuperação de acesso"
+            novalidate
+          >
+            <div class="field">
+              <label for="recovery-email">E-mail da conta</label>
+              <input
+                id="recovery-email"
+                type="email"
+                name="email"
+                [(ngModel)]="email"
+                #emailField="ngModel"
+                required
+                placeholder="seu@email.com"
+                autocomplete="email"
+                [attr.aria-invalid]="emailField.invalid && emailField.touched ? true : null"
+                [attr.aria-describedby]="
+                  emailField.invalid && emailField.touched ? 'recovery-email-error' : null
+                "
+              />
+              @if (emailField.invalid && emailField.touched) {
+                <span id="recovery-email-error" class="field__error" role="alert"
+                  >Informe um e-mail válido.</span
+                >
+              }
+            </div>
+
+            @if (error()) {
+              <div class="error" role="alert" aria-live="assertive">
+                <span class="material-symbols-outlined error__icon" aria-hidden="true">error</span>
+                <span>{{ errorMessage() }}</span>
+              </div>
+            }
+
+            <button
+              type="submit"
+              class="btn"
+              [disabled]="requestForm.invalid || loading()"
+              [attr.aria-busy]="loading() || null"
+            >
+              @if (loading()) {
+                <span class="spinner" aria-hidden="true"></span>
+              }
+              {{ loading() ? 'Enviando...' : 'Enviar link de recuperação' }}
+            </button>
+          </form>
+
+          <p class="toggle">
+            <a routerLink="/login" class="toggle__link">Voltar para o login</a>
+          </p>
+        }
+      }
+    </div>
+  </main>
+</div>
