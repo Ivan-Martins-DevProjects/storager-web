@@ -1,0 +1,167 @@
+<app-create-modal
+  #createModal
+  title="Nova categoria"
+  confirmBtnTitle="Criar categoria"
+  [showCategory]="false"
+  (submitted)="submit($event)"
+/>
+
+<app-create-modal
+  #editModal
+  title="Editar categoria"
+  confirmBtnTitle="Confirmar alteração"
+  [received]="formData()"
+  [showCategory]="false"
+  (submitted)="submit($event)"
+/>
+
+<app-success-modal
+  [title]="successTitle()"
+  [message]="successMessage()"
+  (closed)="closeSuccessModal()"
+/>
+
+<div class="categories-page">
+  @if (unauthorized()) {
+    <app-unauthorized-content />
+  } @else if (loading()) {
+    <div class="loading" role="status" aria-live="polite">
+      <span class="spinner" aria-hidden="true"></span>
+      <p>Carregando categorias...</p>
+    </div>
+  } @else {
+    <header class="page-header">
+      <div>
+        <p class="eyebrow">Configurações</p>
+        <h1>Categorias</h1>
+        <p class="subtitle">
+          Gerencie as categorias usadas para classificar os itens do estoque, as inserções
+          individuais e as contagens.
+        </p>
+      </div>
+
+      @if (canCreate()) {
+        <button
+          class="btn btn-primary"
+          type="button"
+          data-tour="categories-create"
+          (click)="openCreateModal()"
+        >
+          <span class="material-symbols-outlined" aria-hidden="true">add</span>
+          Nova categoria
+        </button>
+      }
+    </header>
+
+    <section class="panel" aria-labelledby="categories-heading">
+      <header class="panel__header">
+        <div>
+          <h2 id="categories-heading">Categorias cadastradas</h2>
+          <p>Total de {{ categories().length }} nesta página.</p>
+        </div>
+
+        <div class="search" data-tour="categories-search">
+          <span class="material-symbols-outlined" aria-hidden="true">search</span>
+          <input
+            type="search"
+            placeholder="Pesquisar categoria..."
+            aria-label="Pesquisar categoria"
+            [value]="nameFilter()"
+            (input)="nameFilter.set($any($event.target).value)"
+          />
+        </div>
+      </header>
+
+      @if (categories().length === 0 && !showTutorialMock()) {
+        <app-empty-state
+          title="Nenhuma categoria encontrada"
+          description="Cadastre a primeira categoria para classificar os itens do estoque."
+          actionLabel="Nova categoria"
+          (action)="openCreateModal()"
+        />
+      } @else if (categories().length === 0) {
+        <ul class="category-list" aria-label="Categoria de exemplo">
+          <li class="category-card" data-tour="categories-first">
+            <div class="category-card__icon" aria-hidden="true">
+              <span class="material-symbols-outlined">label</span>
+            </div>
+
+            <div class="category-card__body">
+              <div class="category-card__top">
+                <strong>Categoria de exemplo</strong>
+                <span class="badge">Ativa</span>
+              </div>
+
+              <p>Este cartão é uma demonstração usada pelo tutorial.</p>
+            </div>
+          </li>
+        </ul>
+      } @else if (filteredCategories().length === 0) {
+        <div class="empty-filter">
+          <span class="material-symbols-outlined" aria-hidden="true">search_off</span>
+          <strong>Nenhum resultado</strong>
+          <p>Não encontramos nenhuma categoria com esse nome.</p>
+        </div>
+      } @else {
+        <ul class="category-list">
+          @for (category of filteredCategories(); track category.id) {
+            <li class="category-card" [attr.data-tour]="$index === 0 ? 'categories-first' : null">
+              <div class="category-card__icon" aria-hidden="true">
+                <span class="material-symbols-outlined">label</span>
+              </div>
+
+              <div class="category-card__body">
+                <div class="category-card__top">
+                  <strong>{{ category.name }}</strong>
+                  <span class="badge" [class.badge--inactive]="!category.active">
+                    {{ category.active ? 'Ativa' : 'Inativa' }}
+                  </span>
+                </div>
+
+                @if (category.description) {
+                  <p>{{ category.description }}</p>
+                } @else {
+                  <p class="muted">Sem descrição.</p>
+                }
+              </div>
+
+              <div class="category-card__actions">
+                @if (canUpdate()) {
+                  <button
+                    class="icon-btn"
+                    type="button"
+                    (click)="openEditModal(category)"
+                    [attr.aria-label]="'Editar categoria ' + category.name"
+                  >
+                    <span class="material-symbols-outlined" aria-hidden="true">edit_square</span>
+                  </button>
+                }
+
+                @if (canDelete()) {
+                  <button
+                    class="icon-btn icon-btn--danger"
+                    type="button"
+                    (click)="remove(category)"
+                    [attr.aria-label]="'Excluir categoria ' + category.name"
+                  >
+                    <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+                  </button>
+                }
+              </div>
+            </li>
+          }
+        </ul>
+
+        @if (totalPages() > 1) {
+          <div class="pagination">
+            <app-pagination
+              [currentPage]="page()"
+              [totalPages]="totalPages()"
+              (pageChange)="changePage($event)"
+            />
+          </div>
+        }
+      }
+    </section>
+  }
+</div>
