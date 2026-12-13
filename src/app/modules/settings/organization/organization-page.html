@@ -1,0 +1,209 @@
+<div class="organization-page">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">Configurações</p>
+      <h1>Empresa</h1>
+      <p class="subtitle">
+        Consulte e atualize as informações da sua organização. Todos os dados da plataforma ficam
+        vinculados a ela.
+      </p>
+    </div>
+  </header>
+
+  @if (unauthorized()) {
+    <app-unauthorized-content />
+  } @else if (loading()) {
+    <div class="loading" role="status" aria-live="polite">
+      <span class="spinner" aria-hidden="true"></span>
+      <p>Carregando dados da empresa...</p>
+    </div>
+  } @else if (organization(); as org) {
+    <section class="summary-card" aria-label="Resumo da empresa">
+      <div class="summary-card__icon" aria-hidden="true">
+        <span class="material-symbols-outlined">apartment</span>
+      </div>
+
+      <div class="summary-card__body">
+        <div class="summary-card__top">
+          <strong>{{ org.name }}</strong>
+          <span class="badge" [class.badge--inactive]="!org.active">
+            {{ org.active ? 'Ativa' : 'Inativa' }}
+          </span>
+        </div>
+        <p>{{ org.email }}</p>
+        <small>Criada em {{ formatDate(org.created_at) }}</small>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="company-data-heading">
+      <header class="panel__header">
+        <div>
+          <h2 id="company-data-heading">Dados da empresa</h2>
+          <p>Nome e email são usados para identificação e contato.</p>
+        </div>
+      </header>
+
+      <form class="company-form" (ngSubmit)="save()">
+        <div class="form-row">
+          <label class="form-field">
+            <span>Nome da empresa</span>
+            <input
+              type="text"
+              name="organizationName"
+              [(ngModel)]="form.name"
+              [class.input-error]="errors.name"
+            />
+            @if (errors.name) {
+              <small class="field-error">{{ errors.name }}</small>
+            }
+          </label>
+
+          <label class="form-field">
+            <span>Email</span>
+            <input
+              type="email"
+              name="organizationEmail"
+              [(ngModel)]="form.email"
+              [class.input-error]="errors.email"
+            />
+            @if (errors.email) {
+              <small class="field-error">{{ errors.email }}</small>
+            }
+          </label>
+        </div>
+
+        <div class="form-row">
+          <label class="form-field">
+            <span>CNPJ / Documento</span>
+            <input
+              type="text"
+              name="organizationDocument"
+              placeholder="Opcional"
+              [(ngModel)]="form.document"
+            />
+          </label>
+
+          <label class="form-field">
+            <span>Telefone</span>
+            <input
+              type="text"
+              name="organizationPhone"
+              placeholder="Opcional"
+              [(ngModel)]="form.phone"
+            />
+          </label>
+        </div>
+
+        <label class="form-field">
+          <span>Endereço</span>
+          <textarea
+            name="organizationAddress"
+            rows="3"
+            placeholder="Opcional"
+            [(ngModel)]="form.address"
+          ></textarea>
+        </label>
+
+        <div class="company-form__actions">
+          <button class="btn btn-primary" type="submit" [disabled]="saving()">
+            <span class="material-symbols-outlined" aria-hidden="true">save</span>
+            {{ saving() ? 'Salvando...' : 'Salvar alterações' }}
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <section class="danger-zone" aria-labelledby="danger-heading">
+      <div>
+        <h2 id="danger-heading">Excluir empresa</h2>
+        <p>
+          Esta ação remove definitivamente a empresa e todos os dados vinculados: usuários, estoque,
+          categorias, contagens e histórico. Não é possível desfazer.
+        </p>
+      </div>
+
+      <button class="btn btn-danger" type="button" (click)="openDeleteModal()">
+        <span class="material-symbols-outlined" aria-hidden="true">delete_forever</span>
+        Excluir empresa
+      </button>
+    </section>
+  }
+</div>
+
+@if (deleteModalOpen()) {
+  <div class="modal-overlay" (click)="closeDeleteModal()">
+    <div
+      class="modal-card"
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="delete-organization-title"
+      (click)="$event.stopPropagation()"
+    >
+      <header class="modal-card__header">
+        <div>
+          <p class="modal-eyebrow">Ação irreversível</p>
+          <h2 id="delete-organization-title">Excluir empresa definitivamente?</h2>
+        </div>
+
+        <button type="button" class="modal-close" (click)="closeDeleteModal()" aria-label="Fechar">
+          &times;
+        </button>
+      </header>
+
+      <div class="modal-card__body">
+        <p class="confirm-text">
+          Todos os usuários, dados de estoque, categorias, contagens e históricos da empresa
+          <strong>{{ organization()?.name }}</strong> serão apagados. Esta ação não pode ser
+          desfeita.
+        </p>
+
+        <label class="form-field">
+          <span>Digite o nome da empresa para confirmar</span>
+          <input
+            type="text"
+            name="deleteConfirmation"
+            autocomplete="off"
+            [placeholder]="organization()?.name ?? ''"
+            [(ngModel)]="deleteForm.confirmationName"
+            [class.input-error]="deleteErrors.confirmationName"
+          />
+          @if (deleteErrors.confirmationName) {
+            <small class="field-error">{{ deleteErrors.confirmationName }}</small>
+          }
+        </label>
+
+        <label class="form-field">
+          <span>Sua senha</span>
+          <input
+            type="password"
+            name="deletePassword"
+            autocomplete="current-password"
+            [(ngModel)]="deleteForm.password"
+            [class.input-error]="deleteErrors.password"
+          />
+          @if (deleteErrors.password) {
+            <small class="field-error">{{ deleteErrors.password }}</small>
+          }
+        </label>
+      </div>
+
+      <footer class="modal-card__footer">
+        <button type="button" class="btn" (click)="closeDeleteModal()">Cancelar</button>
+        <button
+          class="btn btn-danger"
+          type="button"
+          (click)="confirmDelete()"
+          [disabled]="deleting()"
+        >
+          {{ deleting() ? 'Excluindo...' : 'Excluir definitivamente' }}
+        </button>
+      </footer>
+    </div>
+  </div>
+}
+
+<app-success-modal
+  [title]="successTitle()"
+  [message]="successMessage()"
+  (closed)="closeSuccessModal()"
+/>
