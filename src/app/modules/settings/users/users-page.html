@@ -1,0 +1,454 @@
+<div class="users-page">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">Configurações</p>
+      <h1>Usuários e permissões</h1>
+      <p class="subtitle">
+        Cadastre usuários, defina senha e e-mail e associe grupos de permissões.
+      </p>
+    </div>
+  </header>
+
+  @if (unauthorized()) {
+    <app-unauthorized-content />
+  } @else {
+    <div class="tabs" role="tablist" aria-label="Usuários e permissões" data-tour="users-tabs">
+      <button
+        id="users-tab-users"
+        class="tabs__tab"
+        type="button"
+        role="tab"
+        aria-controls="users-panel"
+        data-tour="users-tab-users"
+        [attr.aria-selected]="tab() === 'users'"
+        (click)="selectTab('users')"
+      >
+        <span class="material-symbols-outlined" aria-hidden="true">group</span>
+        Usuários
+        <span class="tabs__count">{{ users().length }}</span>
+      </button>
+
+      <button
+        id="users-tab-groups"
+        class="tabs__tab"
+        type="button"
+        role="tab"
+        aria-controls="groups-panel"
+        data-tour="users-groups-tab"
+        [attr.aria-selected]="tab() === 'groups'"
+        (click)="selectTab('groups')"
+      >
+        <span class="material-symbols-outlined" aria-hidden="true">shield_person</span>
+        Grupos de permissões
+        <span class="tabs__count">{{ groups().length }}</span>
+      </button>
+    </div>
+
+    @if (tab() === 'users') {
+      <section id="users-panel" class="panel" role="tabpanel" aria-labelledby="users-tab-users">
+        <header class="panel__header">
+          <div>
+            <h2>Usuários cadastrados</h2>
+            <p>As permissões efetivas são herdadas dos grupos de permissões associados.</p>
+          </div>
+
+          <div class="panel__actions">
+            <div class="search" data-tour="users-search">
+              <span class="material-symbols-outlined" aria-hidden="true">search</span>
+              <input
+                type="search"
+                placeholder="Pesquisar por nome ou email..."
+                aria-label="Pesquisar usuário"
+                [value]="search()"
+                (input)="search.set($any($event.target).value)"
+              />
+            </div>
+
+            @if (canCreateUser()) {
+              <button
+                class="btn btn-primary"
+                type="button"
+                data-tour="users-create"
+                (click)="openCreateUser()"
+              >
+                <span class="material-symbols-outlined" aria-hidden="true">person_add</span>
+                Novo usuário
+              </button>
+            }
+          </div>
+        </header>
+
+        @if (loading()) {
+          <div class="loading" role="status" aria-live="polite">
+            <span class="spinner" aria-hidden="true"></span>
+            <p>Carregando usuários...</p>
+          </div>
+        } @else if (filteredUsers().length === 0 && !showTutorialMock()) {
+          <div class="empty">
+            <span class="material-symbols-outlined" aria-hidden="true">group_off</span>
+            <strong>Nenhum usuário encontrado</strong>
+            <p>Cadastre o primeiro usuário para começar.</p>
+          </div>
+        } @else if (users().length === 0) {
+          <ul class="card-list" aria-label="Usuário de exemplo">
+            <li class="user-card" data-tour="users-first">
+              <div class="user-card__avatar" aria-hidden="true">E</div>
+
+              <div class="user-card__body">
+                <div class="user-card__top">
+                  <strong>Usuário de exemplo</strong>
+                  <span class="badge">Ativo</span>
+                </div>
+
+                <p class="user-card__email">exemplo@ong.org</p>
+
+                <div class="badges">
+                  <span class="badge badge--group">Grupo de exemplo</span>
+                </div>
+              </div>
+            </li>
+          </ul>
+        } @else {
+          <ul class="card-list">
+            @for (user of filteredUsers(); track user.id) {
+              <li class="user-card" [attr.data-tour]="$index === 0 ? 'users-first' : null">
+                <div class="user-card__avatar" aria-hidden="true">
+                  {{ user.name.charAt(0) }}
+                </div>
+
+                <div class="user-card__body">
+                  <div class="user-card__top">
+                    <strong>{{ user.name }}</strong>
+                    <span class="badge" [class.badge--inactive]="!user.active">
+                      {{ user.active ? 'Ativo' : 'Inativo' }}
+                    </span>
+                    @if (user.id === currentUserId()) {
+                      <span class="badge badge--self">Você</span>
+                    }
+                  </div>
+
+                  <p class="user-card__email">{{ user.email }}</p>
+
+                  <div class="badges">
+                    @for (group of user.groups; track group.id) {
+                      <span class="badge badge--group">{{ group.name }}</span>
+                    }
+                  </div>
+                </div>
+
+                <div class="user-card__actions">
+                  @if (canUpdateUser()) {
+                    <button
+                      class="icon-btn"
+                      type="button"
+                      (click)="openEditUser(user)"
+                      [attr.aria-label]="'Editar usuário ' + user.name"
+                    >
+                      <span class="material-symbols-outlined" aria-hidden="true">edit_square</span>
+                    </button>
+                  }
+
+                  @if (canDeleteUser() && user.id !== currentUserId()) {
+                    <button
+                      class="icon-btn icon-btn--danger"
+                      type="button"
+                      (click)="deleteUser(user)"
+                      [attr.aria-label]="'Excluir usuário ' + user.name"
+                    >
+                      <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+                    </button>
+                  }
+                </div>
+              </li>
+            }
+          </ul>
+
+          @if (totalPages() > 1) {
+            <div class="pagination">
+              <app-pagination
+                [currentPage]="page()"
+                [totalPages]="totalPages()"
+                (pageChange)="changePage($event)"
+              />
+            </div>
+          }
+        }
+      </section>
+    } @else {
+      <section id="groups-panel" class="panel" role="tabpanel" aria-labelledby="users-tab-groups">
+        <header class="panel__header">
+          <div>
+            <h2>Grupos de permissões</h2>
+            <p>Agregue vários recursos em um grupo, como “Stock Manager”.</p>
+          </div>
+
+          @if (canCreateGroup()) {
+            <button
+              class="btn btn-primary"
+              type="button"
+              data-tour="groups-create"
+              (click)="openCreateGroup()"
+            >
+              <span class="material-symbols-outlined" aria-hidden="true">group_add</span>
+              Novo grupo
+            </button>
+          }
+        </header>
+
+        @if (groups().length === 0) {
+          <div class="empty">
+            <span class="material-symbols-outlined" aria-hidden="true">shield</span>
+            <strong>Nenhum grupo cadastrado</strong>
+            <p>Crie um grupo para agregar recursos relacionados.</p>
+          </div>
+        } @else {
+          <ul class="card-list">
+            @for (group of groups(); track group.id) {
+              <li class="group-card">
+                <div class="group-card__icon" aria-hidden="true">
+                  <span class="material-symbols-outlined">shield_person</span>
+                </div>
+
+                <div class="group-card__body">
+                  <div class="user-card__top">
+                    <strong>{{ group.name }}</strong>
+                    <span class="badge" [class.badge--inactive]="!group.active">
+                      {{ group.active ? 'Ativo' : 'Inativo' }}
+                    </span>
+                  </div>
+
+                  @if (group.description) {
+                    <p class="user-card__email">{{ group.description }}</p>
+                  }
+
+                  <div class="badges">
+                    @for (role of group.roles; track role.id) {
+                      <span class="badge badge--role">{{ role.name }}</span>
+                    }
+                  </div>
+                </div>
+
+                <div class="user-card__actions">
+                  @if (canUpdateGroup()) {
+                    <button
+                      class="icon-btn"
+                      type="button"
+                      (click)="openEditGroup(group)"
+                      [attr.aria-label]="'Editar grupo ' + group.name"
+                    >
+                      <span class="material-symbols-outlined" aria-hidden="true">edit_square</span>
+                    </button>
+                  }
+
+                  @if (canDeleteGroup()) {
+                    <button
+                      class="icon-btn icon-btn--danger"
+                      type="button"
+                      (click)="deleteGroup(group)"
+                      [attr.aria-label]="'Excluir grupo ' + group.name"
+                    >
+                      <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+                    </button>
+                  }
+                </div>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+    }
+  }
+</div>
+
+@if (userModalOpen()) {
+  <div class="modal-overlay" (click)="closeUserModal()">
+    <form
+      class="modal-card"
+      data-tour="user-modal"
+      (ngSubmit)="submitUser()"
+      (click)="$event.stopPropagation()"
+    >
+      <header class="modal-card__header">
+        <div>
+          <p class="eyebrow">{{ editingUser() ? 'Editar usuário' : 'Novo usuário' }}</p>
+          <h2>{{ editingUser() ? editingUser()?.name : 'Cadastro de usuário' }}</h2>
+        </div>
+
+        <button type="button" class="modal-close" (click)="closeUserModal()" aria-label="Fechar">
+          &times;
+        </button>
+      </header>
+
+      <div class="modal-card__body">
+        <div class="form-row">
+          <label class="form-field" data-tour="user-name">
+            <span>Nome</span>
+            <input
+              type="text"
+              name="userName"
+              placeholder="Nome do usuário"
+              [(ngModel)]="userForm.name"
+              [class.input-error]="userErrors.name"
+            />
+            @if (userErrors.name) {
+              <small class="field-error">{{ userErrors.name }}</small>
+            }
+          </label>
+
+          <label class="form-field" data-tour="user-email">
+            <span>Email</span>
+            <input
+              type="email"
+              name="userEmail"
+              autocomplete="off"
+              placeholder="usuario@ong.org"
+              [(ngModel)]="userForm.email"
+              [class.input-error]="userErrors.email"
+            />
+            @if (userErrors.email) {
+              <small class="field-error">{{ userErrors.email }}</small>
+            }
+          </label>
+        </div>
+
+        <label class="form-field" data-tour="user-password">
+          <span>{{ editingUser() ? 'Nova senha (opcional)' : 'Senha' }}</span>
+          <input
+            type="password"
+            name="userPassword"
+            autocomplete="new-password"
+            [placeholder]="
+              editingUser() ? 'Deixe em branco para manter a senha atual' : 'Mínimo de 8 caracteres'
+            "
+            [(ngModel)]="userForm.password"
+            [class.input-error]="userErrors.password"
+          />
+          @if (userErrors.password) {
+            <small class="field-error">{{ userErrors.password }}</small>
+          }
+        </label>
+
+        <label class="form-field form-field--checkbox" data-tour="user-active">
+          <input type="checkbox" name="userActive" [(ngModel)]="userForm.active" />
+          <span>Usuário ativo</span>
+        </label>
+
+        <section class="permission-section" data-tour="user-groups">
+          <h3>Grupos de permissões</h3>
+          <p>As permissões dos grupos são herdadas pelo usuário no próximo login.</p>
+
+          <div class="checkbox-grid">
+            @for (group of groups(); track group.id) {
+              <label class="check-option">
+                <input
+                  type="checkbox"
+                  [checked]="isGroupSelected(group.id)"
+                  (change)="toggleGroup(group.id)"
+                />
+                <span>
+                  <strong>{{ group.name }}</strong>
+                  <small>{{ group.roles.length }} recursos</small>
+                </span>
+              </label>
+            }
+          </div>
+        </section>
+      </div>
+
+      <footer class="modal-card__footer">
+        <button type="button" class="btn" data-tour="user-cancel" (click)="closeUserModal()">
+          Cancelar
+        </button>
+        <button type="submit" class="btn btn-primary" data-tour="user-submit">
+          {{ editingUser() ? 'Salvar alterações' : 'Criar usuário' }}
+        </button>
+      </footer>
+    </form>
+  </div>
+}
+
+@if (groupModalOpen()) {
+  <div class="modal-overlay" (click)="closeGroupModal()">
+    <form
+      class="modal-card"
+      data-tour="group-modal"
+      (ngSubmit)="submitGroup()"
+      (click)="$event.stopPropagation()"
+    >
+      <header class="modal-card__header">
+        <div>
+          <p class="eyebrow">{{ editingGroup() ? 'Editar grupo' : 'Novo grupo' }}</p>
+          <h2>{{ editingGroup() ? editingGroup()?.name : 'Grupo de permissões' }}</h2>
+        </div>
+
+        <button type="button" class="modal-close" (click)="closeGroupModal()" aria-label="Fechar">
+          &times;
+        </button>
+      </header>
+
+      <div class="modal-card__body">
+        <label class="form-field" data-tour="group-name">
+          <span>Nome do grupo</span>
+          <input
+            type="text"
+            name="groupName"
+            placeholder="Ex.: Stock Manager"
+            [(ngModel)]="groupForm.name"
+            [class.input-error]="groupErrors.name"
+          />
+          @if (groupErrors.name) {
+            <small class="field-error">{{ groupErrors.name }}</small>
+          }
+        </label>
+
+        <label class="form-field" data-tour="group-description">
+          <span>Descrição</span>
+          <textarea name="groupDescription" rows="2" [(ngModel)]="groupForm.description"></textarea>
+        </label>
+
+        <label class="form-field form-field--checkbox" data-tour="group-active">
+          <input type="checkbox" name="groupActive" [(ngModel)]="groupForm.active" />
+          <span>Grupo ativo</span>
+        </label>
+
+        <section class="permission-section" data-tour="group-roles">
+          <h3>Recursos</h3>
+          <p>Selecione os recursos que este grupo concede aos usuários.</p>
+
+          <div class="checkbox-grid checkbox-grid--roles">
+            @for (role of roles(); track role.id) {
+              <label class="check-option">
+                <input
+                  type="checkbox"
+                  [checked]="isGroupRoleSelected(role.id)"
+                  (change)="toggleGroupRole(role.id)"
+                />
+                <span>
+                  <strong>{{ role.name }}</strong>
+                  @if (role.description) {
+                    <small>{{ role.description }}</small>
+                  }
+                </span>
+              </label>
+            }
+          </div>
+        </section>
+      </div>
+
+      <footer class="modal-card__footer">
+        <button type="button" class="btn" data-tour="group-cancel" (click)="closeGroupModal()">
+          Cancelar
+        </button>
+        <button type="submit" class="btn btn-primary" data-tour="group-submit">
+          {{ editingGroup() ? 'Salvar alterações' : 'Criar grupo' }}
+        </button>
+      </footer>
+    </form>
+  </div>
+}
+
+<app-success-modal
+  [title]="successTitle()"
+  [message]="successMessage()"
+  (closed)="closeSuccessModal()"
+/>
