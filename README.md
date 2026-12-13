@@ -47,7 +47,7 @@ O build de produção é gerado em `dist/frontend/browser`.
 
 ```bash
 docker build -f Dockerfile.dev -t storager-frontend-dev .
-docker run --rm -p 4200:4200 --env-file .env \
+docker run --rm -p 4200:4200 -e BACKEND_URL=http://backend:8080 \
   -v "$PWD:/app" -v /app/node_modules storager-frontend-dev
 ```
 
