@@ -1,0 +1,35 @@
+# Produção — frontend Storager
+#
+# A network é compartilhada com o backend e deve existir previamente:
+#   docker network create storager-net
+#
+# Subida:
+#   docker compose up -d --build
+#
+# O Nginx encaminha /api/ para http://backend:8080 na network interna.
+
+name: storager-frontend
+
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.prod
+    container_name: storager-frontend
+    restart: unless-stopped
+
+    environment:
+      BACKEND_URL: http://backend:8080
+
+    ports:
+      - "8080:80"
+
+    networks:
+      storager-net:
+        aliases:
+          - frontend
+
+networks:
+  storager-net:
+    external: true
+    name: storager-net

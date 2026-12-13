@@ -61,6 +61,18 @@ docker run --rm -p 8080:80 -e BACKEND_URL=http://backend:8080 storager-frontend
 O Nginx serve a SPA e encaminha `/api/` para `BACKEND_URL`, mantendo frontend
 e API na mesma origem.
 
+### Compose de produção
+
+O `docker-compose.yml` usa a network externa compartilhada com o backend:
+
+```bash
+docker network create storager-net
+docker compose up -d --build
+```
+
+O frontend publica a porta `8080` no host e acessa o backend pelo alias
+interno `backend:8080`.
+
 ## Estrutura
 
 ```text
