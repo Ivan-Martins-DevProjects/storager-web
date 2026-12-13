@@ -113,7 +113,7 @@ Cada repositório possui seu próprio workflow e faz deploy apenas de si mesmo.
 |---|---|
 | `DEPLOY_HOST` | Obrigatória. Ex.: `ssh.ivandev.cloud` |
 | `DEPLOY_PATH` | Obrigatória. Ex.: `/opt/storager/frontend` |
-| `DEPLOY_NETWORK` | `storager-net` |
+| `DEPLOY_NETWORK` | Obrigatória. Ex.: `storager-net` |
 
 ## Estrutura
 
