@@ -1,0 +1,1330 @@
+<div class="page counting-page">
+  <header class="counting-header">
+    <div class="counting-header__copy">
+      <p class="eyebrow">Controle de inventário</p>
+      <h1>Contagem</h1>
+      <p class="counting-header__subtitle">
+        Registre itens individualmente ou conduza processos de contagem até a finalização.
+      </p>
+    </div>
+
+    <div class="counting-header__actions">
+      @if (canCreate()) {
+        <button
+          class="btn"
+          type="button"
+          data-tour="counting-individual"
+          (click)="openEntryModal()"
+        >
+          <span class="material-symbols-outlined" aria-hidden="true">add_box</span>
+          Transação individual
+        </button>
+
+        <button
+          class="btn btn-primary"
+          type="button"
+          data-tour="counting-process"
+          (click)="openProcessModal()"
+        >
+          <span class="material-symbols-outlined" aria-hidden="true">fact_check</span>
+          Novo processo
+        </button>
+      }
+    </div>
+  </header>
+
+  <section class="counting-stats" aria-label="Resumo da contagem" data-tour="counting-stats">
+    <article class="counting-stat">
+      <div class="counting-stat__icon counting-stat__icon--forest" aria-hidden="true">
+        <span class="material-symbols-outlined">playlist_add</span>
+      </div>
+      <div>
+        <span class="counting-stat__value">{{ entriesTotal() }}</span>
+        <span class="counting-stat__label">Inserções individuais</span>
+      </div>
+    </article>
+
+    <article class="counting-stat">
+      <div class="counting-stat__icon counting-stat__icon--terra" aria-hidden="true">
+        <span class="material-symbols-outlined">inventory_2</span>
+      </div>
+      <div>
+        <span class="counting-stat__value">{{ entriesTotalQuantity() }}</span>
+        <span class="counting-stat__label">Unidades movimentadas</span>
+      </div>
+    </article>
+
+    <article class="counting-stat">
+      <div class="counting-stat__icon counting-stat__icon--warning" aria-hidden="true">
+        <span class="material-symbols-outlined">pending_actions</span>
+      </div>
+      <div>
+        <span class="counting-stat__value">{{ activeProcessesTotal() }}</span>
+        <span class="counting-stat__label">Processos em andamento</span>
+      </div>
+    </article>
+
+    <article class="counting-stat">
+      <div class="counting-stat__icon counting-stat__icon--sage" aria-hidden="true">
+        <span class="material-symbols-outlined">task_alt</span>
+      </div>
+      <div>
+        <span class="counting-stat__value">{{ finalizedItemsTotal() }}</span>
+        <span class="counting-stat__label">Itens finalizados</span>
+      </div>
+    </article>
+  </section>
+
+  <div
+    class="counting-tabs"
+    role="tablist"
+    aria-label="Seções da contagem"
+    data-tour="counting-tabs"
+  >
+    <button
+      id="counting-tab-active"
+      class="counting-tabs__tab"
+      type="button"
+      role="tab"
+      aria-controls="counting-panel-active"
+      [attr.aria-selected]="activeTab() === 'active'"
+      [attr.tabindex]="activeTab() === 'active' ? 0 : -1"
+      (click)="selectTab('active')"
+      (keydown)="onTabKeydown($event, 'active')"
+    >
+      <span class="material-symbols-outlined" aria-hidden="true">pending_actions</span>
+      Processos em andamento
+      <span class="counting-tabs__count">{{ activeProcessesTotal() }}</span>
+    </button>
+
+    <button
+      id="counting-tab-history"
+      class="counting-tabs__tab"
+      type="button"
+      role="tab"
+      aria-controls="counting-panel-history"
+      [attr.aria-selected]="activeTab() === 'history'"
+      [attr.tabindex]="activeTab() === 'history' ? 0 : -1"
+      (click)="selectTab('history')"
+      (keydown)="onTabKeydown($event, 'history')"
+    >
+      <span class="material-symbols-outlined" aria-hidden="true">history</span>
+      Histórico
+      <span class="counting-tabs__count">{{
+        entriesTotal() + finalizedItemsTotal() + cancelledProcessesTotal()
+      }}</span>
+    </button>
+  </div>
+
+  <section
+    id="counting-panel-active"
+    class="counting-panel"
+    role="tabpanel"
+    aria-labelledby="counting-tab-active"
+    tabindex="0"
+    [hidden]="activeTab() !== 'active'"
+    data-tour="counting-active-panel"
+  >
+    <header class="counting-panel__header">
+      <div>
+        <h2>Processos em andamento</h2>
+        <p>Clique em um processo para continuar a contagem dos itens.</p>
+      </div>
+
+      <span class="counting-panel__count">{{ activeProcessesTotal() }}</span>
+    </header>
+
+    @if (activeProcesses().length === 0) {
+      <div class="counting-empty">
+        <span class="material-symbols-outlined" aria-hidden="true">pending_actions</span>
+        <strong>Nenhum processo em andamento</strong>
+        <p>Crie um novo processo para iniciar uma contagem por etapas.</p>
+      </div>
+    } @else {
+      <div class="active-process-list">
+        @for (process of paginatedActiveProcesses(); track process.id) {
+          <article class="active-process-card">
+            <div class="active-process-card__icon" aria-hidden="true">
+              <span class="material-symbols-outlined">fact_check</span>
+            </div>
+
+            <div class="active-process-card__body">
+              <div class="active-process-card__top">
+                <strong>{{ process.name }}</strong>
+                <span class="badge badge--active">Em andamento</span>
+                <span
+                  class="movement-badge"
+                  [class.movement-badge--exit]="process.direction === 'exit'"
+                >
+                  {{ directionLabel(process.direction) }}
+                </span>
+              </div>
+
+              @if (process.description) {
+                <p class="active-process-card__description">{{ process.description }}</p>
+              }
+
+              <div class="active-process-card__meta">
+                <span class="material-symbols-outlined" aria-hidden="true">calendar_today</span>
+                Iniciado em {{ formatDate(process.start_date || process.created_at) }}
+                <span class="active-process-card__dot" aria-hidden="true">•</span>
+                {{ processItemCount(process) }}
+                {{ processItemCount(process) === 1 ? 'item' : 'itens' }}
+                <span class="active-process-card__dot" aria-hidden="true">•</span>
+                {{ processTotal(process) }}
+                {{ processTotal(process) === 1 ? 'unidade' : 'unidades' }}
+              </div>
+            </div>
+
+            <div class="active-process-card__actions">
+              <div class="active-process-card__main-actions">
+                <button class="btn btn-sm" type="button" (click)="openProcessDetails(process)">
+                  Ver itens
+                </button>
+
+                @if (canUpdate()) {
+                  <button
+                    class="btn btn-sm btn-primary"
+                    type="button"
+                    (click)="openProcessCounting(process)"
+                  >
+                    Continuar contagem
+                  </button>
+
+                  <button
+                    class="btn btn-sm btn-outline-primary"
+                    type="button"
+                    (click)="openFinalizeProcess(process)"
+                    [disabled]="processTotal(process) === 0"
+                    [attr.title]="
+                      processTotal(process) === 0
+                        ? 'Adicione ao menos um item antes de finalizar o processo'
+                        : null
+                    "
+                  >
+                    Finalizar contagem
+                  </button>
+                }
+              </div>
+
+              @if (canUpdate() || canDelete()) {
+                <div class="active-process-card__icon-actions">
+                  @if (canUpdate()) {
+                    <button
+                      class="icon-btn"
+                      type="button"
+                      title="Editar processo"
+                      [attr.aria-label]="'Editar processo ' + process.name"
+                      (click)="openEditProcess(process)"
+                    >
+                      <span class="material-symbols-outlined" aria-hidden="true">edit_square</span>
+                    </button>
+
+                    <button
+                      class="icon-btn icon-btn--warning"
+                      type="button"
+                      title="Cancelar processo"
+                      [attr.aria-label]="'Cancelar processo ' + process.name"
+                      (click)="cancelProcess(process)"
+                    >
+                      <span class="material-symbols-outlined" aria-hidden="true">block</span>
+                    </button>
+                  }
+
+                  @if (canDelete()) {
+                    <button
+                      class="icon-btn icon-btn--danger"
+                      type="button"
+                      title="Excluir processo"
+                      [attr.aria-label]="'Excluir processo ' + process.name"
+                      (click)="deleteProcess(process)"
+                    >
+                      <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+                    </button>
+                  }
+                </div>
+              }
+            </div>
+          </article>
+        }
+      </div>
+
+      @if (activeProcessesTotalPages() > 1) {
+        <div class="counting-pagination">
+          <app-pagination
+            [currentPage]="activeProcessesCurrentPage()"
+            [totalPages]="activeProcessesTotalPages()"
+            (pageChange)="changeActiveProcessesPage($event)"
+          />
+        </div>
+      }
+    }
+  </section>
+
+  <div
+    id="counting-panel-history"
+    class="history-panel"
+    role="tabpanel"
+    aria-labelledby="counting-tab-history"
+    tabindex="0"
+    [hidden]="activeTab() !== 'history'"
+  >
+    <div class="history-toolbar">
+      <div
+        class="history-subtabs"
+        role="tablist"
+        aria-label="Seções do histórico"
+        data-tour="history-subtabs"
+      >
+        <button
+          id="history-tab-entries"
+          class="history-subtabs__tab"
+          type="button"
+          role="tab"
+          aria-controls="history-panel-entries"
+          [attr.aria-selected]="historyTab() === 'entries'"
+          [attr.tabindex]="historyTab() === 'entries' ? 0 : -1"
+          (click)="selectHistoryTab('entries')"
+          (keydown)="onHistoryTabKeydown($event, 'entries')"
+        >
+          <span class="material-symbols-outlined" aria-hidden="true">playlist_add</span>
+          Inserções individuais
+          <span class="history-subtabs__count">{{ entriesTotal() }}</span>
+        </button>
+
+        <button
+          id="history-tab-finalized"
+          class="history-subtabs__tab"
+          type="button"
+          role="tab"
+          data-tour="history-finalized-tab"
+          aria-controls="history-panel-finalized"
+          [attr.aria-selected]="historyTab() === 'finalized'"
+          [attr.tabindex]="historyTab() === 'finalized' ? 0 : -1"
+          (click)="selectHistoryTab('finalized')"
+          (keydown)="onHistoryTabKeydown($event, 'finalized')"
+        >
+          <span class="material-symbols-outlined" aria-hidden="true">fact_check</span>
+          Itens de contagens finalizadas
+          <span class="history-subtabs__count">{{ finalizedItemsTotal() }}</span>
+        </button>
+
+        <button
+          id="history-tab-cancelled"
+          class="history-subtabs__tab"
+          type="button"
+          role="tab"
+          data-tour="history-cancelled-tab"
+          aria-controls="history-panel-cancelled"
+          [attr.aria-selected]="historyTab() === 'cancelled'"
+          [attr.tabindex]="historyTab() === 'cancelled' ? 0 : -1"
+          (click)="selectHistoryTab('cancelled')"
+          (keydown)="onHistoryTabKeydown($event, 'cancelled')"
+        >
+          <span class="material-symbols-outlined" aria-hidden="true">block</span>
+          Processos cancelados
+          <span class="history-subtabs__count">{{ cancelledProcessesTotal() }}</span>
+        </button>
+      </div>
+
+      <p class="history-lock" data-tour="history-lock">
+        <span class="material-symbols-outlined" aria-hidden="true">lock</span>
+        Histórico somente leitura
+      </p>
+    </div>
+
+    <div class="counting-grid">
+      <section
+        id="history-panel-entries"
+        class="counting-panel"
+        role="tabpanel"
+        aria-labelledby="history-tab-entries"
+        [hidden]="historyTab() !== 'entries'"
+        data-tour="history-panel-entries"
+      >
+        <header class="counting-panel__header">
+          <div>
+            <h2 id="entries-heading">Inserções individuais</h2>
+            <p>Itens adicionados diretamente ao estoque.</p>
+          </div>
+
+          <span class="counting-panel__count">{{ entriesTotal() }}</span>
+        </header>
+
+        <div class="table-filters" data-tour="history-entry-filters">
+          <label class="table-filter">
+            <span>Item</span>
+            <input
+              type="search"
+              placeholder="Filtrar por item"
+              [value]="entryItemFilter()"
+              (input)="entryItemFilter.set($any($event.target).value)"
+            />
+          </label>
+
+          <div class="table-filter">
+            <span>Categoria</span>
+            <app-custom-select
+              [options]="historyCategoryOptions()"
+              [value]="entryCategoryFilter()"
+              placeholder="Todas as categorias"
+              ariaLabel="Filtrar por categoria"
+              (valueChange)="entryCategoryFilter.set($event)"
+            />
+          </div>
+
+          <div class="table-filter">
+            <span>Movimentação</span>
+            <app-custom-select
+              [options]="historyDirectionOptions"
+              [value]="entryDirectionFilter()"
+              placeholder="Todas"
+              ariaLabel="Filtrar por movimentação"
+              (valueChange)="entryDirectionFilter.set($event)"
+            />
+          </div>
+
+          <div class="table-filter table-filter--range">
+            <span>Data</span>
+            <div class="range-inputs">
+              <input
+                type="date"
+                aria-label="Data inicial"
+                [value]="entryStartDate()"
+                (input)="entryStartDate.set($any($event.target).value)"
+              />
+              <input
+                type="date"
+                aria-label="Data final"
+                [value]="entryEndDate()"
+                (input)="entryEndDate.set($any($event.target).value)"
+              />
+            </div>
+          </div>
+
+          <label class="table-filter">
+            <span>Responsável</span>
+            <input
+              type="search"
+              placeholder="Filtrar por responsável"
+              [value]="entryUserFilter()"
+              (input)="entryUserFilter.set($any($event.target).value)"
+            />
+          </label>
+
+          <div class="table-filters__actions">
+            <button class="btn btn-sm btn-primary" type="button" (click)="applyEntryFilters()">
+              Filtrar
+            </button>
+            <button class="btn btn-sm" type="button" (click)="clearEntryFilters()">Limpar</button>
+          </div>
+        </div>
+
+        @if (entries().length === 0) {
+          <div class="counting-empty">
+            <span class="material-symbols-outlined" aria-hidden="true">playlist_add</span>
+            <strong>Nenhuma inserção individual</strong>
+            <p>Adicione o primeiro item para começar a contagem.</p>
+          </div>
+        } @else {
+          <div class="table-scroll" data-tour="history-entries-table">
+            <table class="entry-table">
+              <thead>
+                <tr>
+                  <th scope="col">Item</th>
+                  <th scope="col">Movimentação</th>
+                  <th scope="col">Quantidade</th>
+                  <th scope="col">Data</th>
+                  <th scope="col">Responsável</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (entry of paginatedEntries(); track entry.id) {
+                  <tr>
+                    <td data-label="Item">
+                      <div class="entry-item">
+                        <strong>{{ entry.item_name }}</strong>
+                        <span>{{ entry.category_name || categoryName(entry.category_id) }}</span>
+                      </div>
+                    </td>
+                    <td data-label="Movimentação">
+                      <span
+                        class="movement-badge"
+                        [class.movement-badge--exit]="entry.direction === 'exit'"
+                      >
+                        {{ directionLabel(entry.direction) }}
+                      </span>
+                    </td>
+                    <td data-label="Quantidade">
+                      <span class="entry-quantity">{{ entry.quantity }}</span>
+                    </td>
+                    <td data-label="Data">{{ formatDate(entry.date) }}</td>
+                    <td data-label="Responsável">
+                      <span class="entry-responsible">
+                        <span class="entry-responsible__avatar" aria-hidden="true">
+                          {{ entry.user_name.charAt(0) }}
+                        </span>
+                        {{ entry.user_name }}
+                      </span>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+          @if (entriesTotalPages() > 1) {
+            <div class="counting-pagination">
+              <app-pagination
+                [currentPage]="entriesCurrentPage()"
+                [totalPages]="entriesTotalPages()"
+                (pageChange)="changeEntriesPage($event)"
+              />
+            </div>
+          }
+        }
+      </section>
+
+      <section
+        id="history-panel-finalized"
+        class="counting-panel"
+        role="tabpanel"
+        aria-labelledby="history-tab-finalized"
+        [hidden]="historyTab() !== 'finalized'"
+      >
+        <header class="counting-panel__header">
+          <div>
+            <h2 id="finalized-heading">Itens de contagens finalizadas</h2>
+            <p>Registro imutável dos itens contados e já adicionados ao estoque.</p>
+          </div>
+
+          <span class="counting-panel__count">{{ finalizedItemsTotal() }}</span>
+        </header>
+
+        <div class="table-filters">
+          <label class="table-filter">
+            <span>Item</span>
+            <input
+              type="search"
+              placeholder="Filtrar por item"
+              [value]="finalizedItemFilter()"
+              (input)="finalizedItemFilter.set($any($event.target).value)"
+            />
+          </label>
+
+          <div class="table-filter">
+            <span>Categoria</span>
+            <app-custom-select
+              [options]="historyCategoryOptions()"
+              [value]="finalizedCategoryFilter()"
+              placeholder="Todas as categorias"
+              ariaLabel="Filtrar por categoria"
+              (valueChange)="finalizedCategoryFilter.set($event)"
+            />
+          </div>
+
+          <label class="table-filter">
+            <span>Processo</span>
+            <input
+              type="search"
+              placeholder="Filtrar por processo"
+              [value]="finalizedProcessFilter()"
+              (input)="finalizedProcessFilter.set($any($event.target).value)"
+            />
+          </label>
+
+          <div class="table-filter">
+            <span>Movimentação</span>
+            <app-custom-select
+              [options]="historyDirectionOptions"
+              [value]="finalizedDirectionFilter()"
+              placeholder="Todas"
+              ariaLabel="Filtrar por movimentação"
+              (valueChange)="finalizedDirectionFilter.set($event)"
+            />
+          </div>
+
+          <div class="table-filter table-filter--range">
+            <span>Finalizado em</span>
+            <div class="range-inputs">
+              <input
+                type="date"
+                aria-label="Finalizado de"
+                [value]="finalizedStartDate()"
+                (input)="finalizedStartDate.set($any($event.target).value)"
+              />
+              <input
+                type="date"
+                aria-label="Finalizado até"
+                [value]="finalizedEndDate()"
+                (input)="finalizedEndDate.set($any($event.target).value)"
+              />
+            </div>
+          </div>
+
+          <label class="table-filter">
+            <span>Responsável</span>
+            <input
+              type="search"
+              placeholder="Filtrar por responsável"
+              [value]="finalizedUserFilter()"
+              (input)="finalizedUserFilter.set($any($event.target).value)"
+            />
+          </label>
+
+          <div class="table-filters__actions">
+            <button class="btn btn-sm btn-primary" type="button" (click)="applyFinalizedFilters()">
+              Filtrar
+            </button>
+            <button class="btn btn-sm" type="button" (click)="clearFinalizedFilters()">
+              Limpar
+            </button>
+          </div>
+        </div>
+
+        @if (finalizedItems().length === 0) {
+          <div class="counting-empty">
+            <span class="material-symbols-outlined" aria-hidden="true">fact_check</span>
+            <strong>Nenhum item finalizado</strong>
+            <p>Finalize um processo em andamento para vê-lo aqui.</p>
+          </div>
+        } @else {
+          <div class="table-scroll">
+            <table class="entry-table">
+              <thead>
+                <tr>
+                  <th scope="col">Item</th>
+                  <th scope="col">Processo</th>
+                  <th scope="col">Movimentação</th>
+                  <th scope="col">Quantidade</th>
+                  <th scope="col">Finalizado em</th>
+                  <th scope="col">Responsável</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (item of paginatedFinalizedItems(); track item.id) {
+                  <tr>
+                    <td data-label="Item">
+                      <div class="entry-item">
+                        <strong>{{ item.item_name }}</strong>
+                        <span>{{ item.category_name || categoryName(item.category_id) }}</span>
+                      </div>
+                    </td>
+                    <td data-label="Processo">{{ item.process_name }}</td>
+                    <td data-label="Movimentação">
+                      <span
+                        class="movement-badge"
+                        [class.movement-badge--exit]="item.direction === 'exit'"
+                      >
+                        {{ directionLabel(item.direction) }}
+                      </span>
+                    </td>
+                    <td data-label="Quantidade">
+                      <span class="entry-quantity">{{ item.quantity }}</span>
+                    </td>
+                    <td data-label="Finalizado em">{{ formatDate(item.finalized_at) }}</td>
+                    <td data-label="Responsável">
+                      <span class="entry-responsible">
+                        <span class="entry-responsible__avatar" aria-hidden="true">
+                          {{ item.user_name.charAt(0) }}
+                        </span>
+                        {{ item.user_name }}
+                      </span>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+          @if (finalizedItemsTotalPages() > 1) {
+            <div class="counting-pagination">
+              <app-pagination
+                [currentPage]="finalizedItemsCurrentPage()"
+                [totalPages]="finalizedItemsTotalPages()"
+                (pageChange)="changeFinalizedItemsPage($event)"
+              />
+            </div>
+          }
+        }
+      </section>
+    </div>
+
+    <section
+      id="history-panel-cancelled"
+      class="counting-panel"
+      role="tabpanel"
+      aria-labelledby="history-tab-cancelled"
+      [hidden]="historyTab() !== 'cancelled'"
+    >
+      <header class="counting-panel__header">
+        <div>
+          <h2 id="cancelled-heading">Processos cancelados</h2>
+          <p>Contagens canceladas permanecem registradas e não foram somadas ao estoque.</p>
+        </div>
+
+        <span class="counting-panel__count">{{ cancelledProcessesTotal() }}</span>
+      </header>
+
+      @if (cancelledProcesses().length === 0) {
+        <div class="counting-empty">
+          <span class="material-symbols-outlined" aria-hidden="true">block</span>
+          <strong>Nenhum processo cancelado</strong>
+          <p>Processos cancelados aparecerão aqui.</p>
+        </div>
+      } @else {
+        <div class="process-list">
+          @for (process of paginatedCancelledProcesses(); track process.id) {
+            <article class="process-card">
+              <div class="process-card__icon process-card__icon--cancelled" aria-hidden="true">
+                <span class="material-symbols-outlined">block</span>
+              </div>
+
+              <div class="process-card__body">
+                <div class="process-card__top">
+                  <strong>{{ process.name }}</strong>
+                  <span class="badge badge--cancelled">Cancelado</span>
+                  <span
+                    class="movement-badge"
+                    [class.movement-badge--exit]="process.direction === 'exit'"
+                  >
+                    {{ directionLabel(process.direction) }}
+                  </span>
+                </div>
+
+                @if (process.description) {
+                  <p class="process-card__description">{{ process.description }}</p>
+                }
+
+                <p class="process-card__period">
+                  Cancelado em {{ formatDate(process.cancelled_at) }}
+                  <span class="active-process-card__dot" aria-hidden="true">•</span>
+                  {{ processItemCount(process) }}
+                  {{ processItemCount(process) === 1 ? 'item' : 'itens' }}
+                </p>
+              </div>
+
+              @if (canDelete()) {
+                <button
+                  class="btn btn-sm btn-danger"
+                  type="button"
+                  (click)="deleteProcess(process)"
+                >
+                  Excluir
+                </button>
+              }
+            </article>
+          }
+        </div>
+
+        @if (cancelledProcessesTotalPages() > 1) {
+          <div class="counting-pagination">
+            <app-pagination
+              [currentPage]="cancelledProcessesCurrentPage()"
+              [totalPages]="cancelledProcessesTotalPages()"
+              (pageChange)="changeCancelledProcessesPage($event)"
+            />
+          </div>
+        }
+      }
+    </section>
+  </div>
+</div>
+
+@if (entryModalOpen()) {
+  <div class="modal-overlay" (click)="closeEntryModal()">
+    <form
+      class="modal-card"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="entry-modal-title"
+      data-tour="entry-modal"
+      (click)="$event.stopPropagation()"
+      (ngSubmit)="submitEntry()"
+    >
+      <header class="modal-card__header">
+        <div>
+          <p class="modal-eyebrow">
+            {{ activeProcess()?.name ?? 'Inserção individual' }}
+          </p>
+          <h2 id="entry-modal-title">
+            {{ activeProcess() ? 'Contagem de item' : 'Transação individual' }}
+          </h2>
+        </div>
+
+        <button type="button" class="modal-close" (click)="closeEntryModal()" aria-label="Fechar">
+          &times;
+        </button>
+      </header>
+
+      <div class="modal-card__body">
+        <div class="form-field" data-tour="entry-category">
+          <span>Categoria (opcional)</span>
+          <app-custom-select
+            [options]="categorySelectOptions()"
+            [value]="entryForm.categoryId"
+            ariaLabel="Categoria"
+            (valueChange)="onEntryCategoryChange($event)"
+          />
+        </div>
+
+        <div class="form-field" data-tour="entry-item">
+          <label for="entryItemName">Item</label>
+
+          <div class="item-search-wrap">
+            <span class="material-symbols-outlined item-search-icon" aria-hidden="true"
+              >search</span
+            >
+
+            <input
+              id="entryItemName"
+              name="itemName"
+              type="text"
+              autocomplete="off"
+              placeholder="Pesquise ou digite um novo item"
+              [(ngModel)]="entryForm.itemName"
+              (focus)="openItemSearch()"
+              (blur)="closeItemSearch()"
+              (input)="onItemInput()"
+              [class.input-error]="entryErrors.itemName"
+            />
+
+            @if (itemSearchOpen()) {
+              @if (filteredItems().length > 0) {
+                <ul class="item-suggestions" role="listbox" aria-label="Itens encontrados">
+                  @for (item of filteredItems(); track item.id) {
+                    <li role="option">
+                      <button
+                        type="button"
+                        (mousedown)="$event.preventDefault()"
+                        (click)="selectItem(item)"
+                      >
+                        <span class="material-symbols-outlined" aria-hidden="true"
+                          >inventory_2</span
+                        >
+                        <span class="item-suggestion__name">{{ item.name }}</span>
+                        <small>{{ item.quantity }} em estoque</small>
+                      </button>
+                    </li>
+                  }
+                </ul>
+              } @else if (entryForm.itemName.trim()) {
+                <div class="item-suggestions item-suggestions--new">
+                  <span class="material-symbols-outlined" aria-hidden="true">add_circle</span>
+                  <div>
+                    <strong>Novo item</strong>
+                    <p>“{{ entryForm.itemName }}” será criado ao confirmar a inserção.</p>
+                  </div>
+                </div>
+              }
+            }
+          </div>
+
+          @if (entryErrors.itemName) {
+            <small class="field-error">{{ entryErrors.itemName }}</small>
+          }
+        </div>
+
+        <div class="form-row" [class.form-row--three]="!activeProcess()">
+          <label class="form-field" data-tour="entry-quantity">
+            <span>Quantidade</span>
+            <input
+              name="quantity"
+              type="number"
+              min="1"
+              step="1"
+              [(ngModel)]="entryForm.quantity"
+              [class.input-error]="entryErrors.quantity"
+            />
+            @if (entryErrors.quantity) {
+              <small class="field-error">{{ entryErrors.quantity }}</small>
+            }
+          </label>
+
+          <div class="form-field" data-tour="entry-direction">
+            <span>Movimentação</span>
+            <app-custom-select
+              [options]="directionOptions"
+              [value]="entryForm.direction"
+              ariaLabel="Movimentação"
+              (valueChange)="onEntryDirectionChange($event)"
+            />
+          </div>
+
+          @if (!activeProcess()) {
+            <label class="form-field" data-tour="entry-date">
+              <span>Data</span>
+              <input
+                name="date"
+                type="date"
+                [(ngModel)]="entryForm.date"
+                [class.input-error]="entryErrors.date"
+              />
+              @if (entryErrors.date) {
+                <small class="field-error">{{ entryErrors.date }}</small>
+              }
+            </label>
+          }
+        </div>
+
+        @if (processCountFeedback()) {
+          <p class="count-feedback" role="status">
+            <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+            {{ processCountFeedback() }}
+          </p>
+        }
+
+        @if (!activeProcess()) {
+          <p class="form-note">
+            A inserção será registrada por <strong>{{ currentUserName() }}</strong
+            >.
+          </p>
+        }
+      </div>
+
+      <footer class="modal-card__footer">
+        @if (activeProcess()) {
+          <button type="button" class="btn" (click)="closeEntryModal()">Fechar</button>
+          <button type="submit" class="btn btn-primary">Adicionar item</button>
+        } @else {
+          <button type="button" class="btn" data-tour="entry-cancel" (click)="closeEntryModal()">
+            Cancelar
+          </button>
+          <button type="submit" class="btn btn-primary" data-tour="entry-submit">
+            Transação individual
+          </button>
+        }
+      </footer>
+    </form>
+  </div>
+}
+
+@if (pendingNewItem(); as pending) {
+  <div class="modal-overlay modal-overlay--confirm" (click)="cancelNewItem()">
+    <div
+      class="modal-card modal-card--confirm"
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="new-item-title"
+      (click)="$event.stopPropagation()"
+    >
+      <header class="modal-card__header">
+        <div>
+          <p class="modal-eyebrow">Novo item</p>
+          <h2 id="new-item-title">
+            {{
+              activeProcess()
+                ? 'Criar item e adicionar à contagem?'
+                : 'Criar item e registrar entrada?'
+            }}
+          </h2>
+        </div>
+
+        <button type="button" class="modal-close" (click)="cancelNewItem()" aria-label="Fechar">
+          &times;
+        </button>
+      </header>
+
+      <div class="modal-card__body">
+        <p class="confirm-text">
+          O item <strong>{{ pending.itemName }}</strong> ainda não existe em
+          <strong>{{ categoryName(pending.categoryId) }}</strong
+          >. Ele será criado com os dados abaixo.
+        </p>
+
+        <dl class="confirm-summary">
+          <div>
+            <dt>Item</dt>
+            <dd>{{ pending.itemName }}</dd>
+          </div>
+          <div>
+            <dt>Categoria</dt>
+            <dd>{{ categoryName(pending.categoryId) }}</dd>
+          </div>
+          <div>
+            <dt>Movimentação</dt>
+            <dd>
+              <span
+                class="movement-badge"
+                [class.movement-badge--exit]="pending.direction === 'exit'"
+              >
+                {{ directionLabel(pending.direction) }}
+              </span>
+            </dd>
+          </div>
+          <div>
+            <dt>Quantidade</dt>
+            <dd>
+              {{ pending.quantity }}
+              {{ pending.quantity === 1 ? 'unidade' : 'unidades' }}
+            </dd>
+          </div>
+          @if (!activeProcess()) {
+            <div>
+              <dt>Data</dt>
+              <dd>{{ formatDate(pending.date) }}</dd>
+            </div>
+          }
+        </dl>
+
+        <p class="form-note">O item será cadastrado no estoque e aparecerá nas próximas buscas.</p>
+      </div>
+
+      <footer class="modal-card__footer">
+        <button type="button" class="btn" (click)="cancelNewItem()">Cancelar</button>
+        <button type="button" class="btn btn-primary" (click)="confirmNewItem()">
+          Criar item e adicionar
+        </button>
+      </footer>
+    </div>
+  </div>
+}
+
+@if (processToFinalize(); as process) {
+  <div class="modal-overlay modal-overlay--confirm" (click)="cancelFinalizeProcess()">
+    <div
+      class="modal-card modal-card--confirm"
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="finalize-process-title"
+      (click)="$event.stopPropagation()"
+    >
+      <header class="modal-card__header">
+        <div>
+          <p class="modal-eyebrow">Finalizar contagem</p>
+          <h2 id="finalize-process-title">Finalizar processo?</h2>
+        </div>
+
+        <button
+          type="button"
+          class="modal-close"
+          (click)="cancelFinalizeProcess()"
+          aria-label="Fechar"
+        >
+          &times;
+        </button>
+      </header>
+
+      <div class="modal-card__body">
+        <p class="confirm-text">
+          O processo <strong>{{ process.name }}</strong> será finalizado e os itens contados serão
+          contabilizados no estoque conforme o tipo de movimentação de cada item.
+        </p>
+
+        <dl class="confirm-summary">
+          <div>
+            <dt>Processo</dt>
+            <dd>{{ process.name }}</dd>
+          </div>
+          <div>
+            <dt>Data de início</dt>
+            <dd>{{ formatDate(process.start_date || process.created_at) }}</dd>
+          </div>
+          <div>
+            <dt>Movimentação padrão</dt>
+            <dd>
+              <span
+                class="movement-badge"
+                [class.movement-badge--exit]="process.direction === 'exit'"
+              >
+                {{ directionLabel(process.direction) }}
+              </span>
+            </dd>
+          </div>
+          <div>
+            <dt>Itens contados</dt>
+            <dd>{{ processItemCount(process) }}</dd>
+          </div>
+          <div>
+            <dt>Total de unidades</dt>
+            <dd>{{ processTotal(process) }}</dd>
+          </div>
+        </dl>
+
+        <p class="form-note">
+          Após finalizar, o processo sai da lista de andamento e não poderá receber novos itens.
+        </p>
+      </div>
+
+      <footer class="modal-card__footer">
+        <button type="button" class="btn" (click)="cancelFinalizeProcess()">Cancelar</button>
+        <button type="button" class="btn btn-primary" (click)="confirmFinalizeProcess()">
+          Finalizar contagem
+        </button>
+      </footer>
+    </div>
+  </div>
+}
+
+@if (processDetails(); as process) {
+  <div class="modal-overlay" (click)="closeProcessDetails()">
+    <div
+      class="modal-card modal-card--wide"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="process-details-title"
+      (click)="$event.stopPropagation()"
+    >
+      <header class="modal-card__header">
+        <div>
+          <p class="modal-eyebrow">
+            {{ process.status === 'active' ? 'Processo em andamento' : 'Processo finalizado' }}
+          </p>
+          <h2 id="process-details-title">{{ process.name }}</h2>
+        </div>
+
+        <button
+          type="button"
+          class="modal-close"
+          (click)="closeProcessDetails()"
+          aria-label="Fechar"
+        >
+          &times;
+        </button>
+      </header>
+
+      <div class="modal-card__body">
+        @if (process.description) {
+          <p class="confirm-text">{{ process.description }}</p>
+        }
+
+        <dl class="confirm-summary">
+          <div>
+            <dt>Status</dt>
+            <dd>
+              <span class="badge" [class.badge--active]="process.status === 'active'">
+                {{ process.status === 'active' ? 'Em andamento' : 'Finalizado' }}
+              </span>
+            </dd>
+          </div>
+          <div>
+            <dt>Data de início</dt>
+            <dd>{{ formatDate(process.start_date || process.created_at) }}</dd>
+          </div>
+          <div>
+            <dt>Movimentação padrão</dt>
+            <dd>
+              <span
+                class="movement-badge"
+                [class.movement-badge--exit]="process.direction === 'exit'"
+              >
+                {{ directionLabel(process.direction) }}
+              </span>
+            </dd>
+          </div>
+          <div>
+            <dt>Itens contados</dt>
+            <dd>{{ processItemCount(process) }}</dd>
+          </div>
+          <div>
+            <dt>Total de unidades</dt>
+            <dd>{{ processTotal(process) }}</dd>
+          </div>
+          @if (process.finalized_at) {
+            <div>
+              <dt>Finalizado em</dt>
+              <dd>{{ formatDate(process.finalized_at) }}</dd>
+            </div>
+          }
+        </dl>
+
+        <div class="process-details__header">
+          <h3>Itens do processo</h3>
+          <span>{{ processItemCount(process) }}</span>
+        </div>
+
+        @if (process.items.length === 0) {
+          <div class="counting-empty counting-empty--compact">
+            <span class="material-symbols-outlined" aria-hidden="true">inventory_2</span>
+            <strong>Nenhum item contado</strong>
+            <p>Adicione itens pelo fluxo de contagem para vê-los aqui.</p>
+          </div>
+        } @else {
+          <div class="table-scroll">
+            <table class="entry-table process-items-table">
+              <thead>
+                <tr>
+                  <th scope="col">Item</th>
+                  <th scope="col">Categoria</th>
+                  <th scope="col">Movimentação</th>
+                  <th scope="col">Data da contagem</th>
+                  <th scope="col">Responsável</th>
+                  <th scope="col">Quantidade</th>
+                  @if (process.status === 'active' && canUpdate()) {
+                    <th scope="col"><span class="sr-only">Ações</span></th>
+                  }
+                </tr>
+              </thead>
+              <tbody>
+                @for (item of paginatedProcessDetailsItems(); track item.id) {
+                  <tr>
+                    <td data-label="Item">
+                      <strong class="process-item-name">{{ item.item_name }}</strong>
+                    </td>
+                    <td data-label="Categoria">
+                      {{ item.category_name || categoryName(item.category_id) }}
+                    </td>
+                    <td data-label="Movimentação">
+                      <span
+                        class="movement-badge"
+                        [class.movement-badge--exit]="item.direction === 'exit'"
+                      >
+                        {{ directionLabel(item.direction) }}
+                      </span>
+                    </td>
+                    <td data-label="Data da contagem">{{ formatDate(item.counted_at) }}</td>
+                    <td data-label="Responsável">
+                      <span class="process-item-responsible">
+                        <span class="entry-responsible__avatar" aria-hidden="true">
+                          {{ item.user_name.charAt(0) }}
+                        </span>
+                        {{ item.user_name }}
+                      </span>
+                    </td>
+                    <td data-label="Quantidade">
+                      <span class="entry-quantity">{{ item.quantity }}</span>
+                    </td>
+                    @if (process.status === 'active' && canUpdate()) {
+                      <td data-label="Ações">
+                        <button
+                          class="icon-btn icon-btn--danger"
+                          type="button"
+                          (click)="removeProcessItem(item)"
+                          [attr.aria-label]="'Remover item ' + item.item_name"
+                        >
+                          <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+                        </button>
+                      </td>
+                    }
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+          @if (processDetailsTotalPages() > 1) {
+            <div class="counting-pagination">
+              <app-pagination
+                [currentPage]="processDetailsCurrentPage()"
+                [totalPages]="processDetailsTotalPages()"
+                (pageChange)="changeProcessDetailsPage($event)"
+              />
+            </div>
+          }
+        }
+      </div>
+
+      <footer class="modal-card__footer">
+        <button type="button" class="btn" (click)="closeProcessDetails()">Fechar</button>
+
+        @if (process.status === 'active' && canUpdate()) {
+          <button
+            type="button"
+            class="btn btn-primary"
+            (click)="continueCountingFromDetails(process)"
+          >
+            Continuar contagem
+          </button>
+        }
+      </footer>
+    </div>
+  </div>
+}
+
+@if (processModalOpen()) {
+  <div class="modal-overlay" (click)="closeProcessModal()">
+    <form
+      class="modal-card"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="process-modal-title"
+      data-tour="process-modal"
+      (click)="$event.stopPropagation()"
+      (ngSubmit)="submitProcess()"
+    >
+      <header class="modal-card__header">
+        <div>
+          <p class="modal-eyebrow">Contagem por etapas</p>
+          <h2 id="process-modal-title">
+            {{ editingProcess() ? 'Editar processo de contagem' : 'Novo processo de contagem' }}
+          </h2>
+        </div>
+
+        <button type="button" class="modal-close" (click)="closeProcessModal()" aria-label="Fechar">
+          &times;
+        </button>
+      </header>
+
+      <div class="modal-card__body">
+        <label class="form-field" data-tour="process-name">
+          <span>Nome do processo</span>
+          <input
+            name="processName"
+            type="text"
+            placeholder="Ex.: Contagem mensal da despensa"
+            [(ngModel)]="processForm.name"
+            [class.input-error]="processErrors.name"
+          />
+          @if (processErrors.name) {
+            <small class="field-error">{{ processErrors.name }}</small>
+          }
+        </label>
+
+        <label class="form-field" data-tour="process-description">
+          <span>Descrição</span>
+          <textarea
+            name="processDescription"
+            rows="3"
+            placeholder="Descreva o objetivo desta contagem..."
+            [(ngModel)]="processForm.description"
+          ></textarea>
+        </label>
+
+        <div class="form-row">
+          <label class="form-field" data-tour="process-start-date">
+            <span>Data de início</span>
+            <input
+              name="processStartDate"
+              type="date"
+              [(ngModel)]="processForm.startDate"
+              [class.input-error]="processErrors.startDate"
+            />
+            @if (processErrors.startDate) {
+              <small class="field-error">{{ processErrors.startDate }}</small>
+            }
+          </label>
+
+          <div class="form-field" data-tour="process-direction">
+            <span>Tipo de movimentação</span>
+            <app-custom-select
+              [options]="directionOptions"
+              [value]="processForm.direction"
+              ariaLabel="Tipo de movimentação"
+              (valueChange)="onProcessDirectionChange($event)"
+            />
+          </div>
+        </div>
+
+        <p class="form-note">
+          Após a criação, o processo ficará em andamento. Adicione os itens e finalize quando a
+          contagem terminar.
+        </p>
+      </div>
+
+      <footer class="modal-card__footer">
+        <button type="button" class="btn" data-tour="process-cancel" (click)="closeProcessModal()">
+          Cancelar
+        </button>
+        <button type="submit" class="btn btn-primary" data-tour="process-submit">
+          {{ editingProcess() ? 'Salvar alterações' : 'Criar processo' }}
+        </button>
+      </footer>
+    </form>
+  </div>
+}
+
+<app-success-modal
+  [title]="successTitle()"
+  [message]="successMessage()"
+  (closed)="closeSuccessModal()"
+/>
