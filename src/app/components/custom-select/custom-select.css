@@ -1,0 +1,55 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.select-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 2.55rem;
+  padding: 0.5rem 0.75rem;
+  border: 1.5px solid var(--c-border);
+  border-radius: var(--r-sm);
+  background: var(--c-surface);
+  color: var(--c-text);
+  font-family: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition:
+    border-color 0.2s var(--ease),
+    box-shadow 0.2s var(--ease);
+}
+
+.select-trigger:hover {
+  border-color: #c0bdb6;
+}
+
+.select-trigger:focus-visible {
+  outline: none;
+  border-color: var(--c-terra);
+  box-shadow: var(--shadow-focus);
+}
+
+.select-trigger.input-error {
+  border-color: var(--c-danger) !important;
+}
+
+.select-trigger__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.select-trigger .material-symbols-outlined {
+  flex-shrink: 0;
+  color: var(--c-text-muted);
+  font-size: 1.1rem;
+  transition: transform 0.15s var(--ease);
+}
+
+.select-trigger[aria-expanded='true'] .material-symbols-outlined {
+  transform: rotate(180deg);
+}

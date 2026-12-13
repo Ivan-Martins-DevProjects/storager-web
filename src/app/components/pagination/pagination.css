@@ -1,0 +1,124 @@
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  margin-top: 2rem;
+  padding: 1rem 0;
+}
+
+/* Botões */
+.pagination button {
+  min-width: 2.5rem;
+  height: 2.5rem;
+  padding: 0 0.75rem;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  border: 1px solid #e2e8f0;
+  border-radius: 0.6rem;
+
+  background: #ffffff;
+  color: #475569;
+
+  font-size: 0.875rem;
+  font-weight: 500;
+
+  cursor: pointer;
+
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.15s ease,
+    box-shadow 0.2s ease;
+}
+
+/* Hover */
+.pagination button:hover:not(:disabled):not(.active) {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+  color: #0f172a;
+  transform: translateY(-1px);
+}
+
+/* Página ativa */
+.pagination button.active {
+  background: #073562;
+  border-color: #073562;
+  color: #ffffff;
+
+  box-shadow: 0 3px 8px rgba(7, 53, 98, 0.2);
+}
+
+/* Hover na página ativa */
+.pagination button.active:hover {
+  background: #0a427a;
+  border-color: #0a427a;
+}
+
+/* Botões anterior/próxima */
+.pagination button:first-child,
+.pagination button:last-child {
+  padding: 0 1rem;
+  font-weight: 600;
+}
+
+/* Desabilitado */
+.pagination button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  background: #f8fafc;
+}
+
+/* Foco para teclado */
+.pagination button:focus-visible {
+  outline: 3px solid rgba(7, 53, 98, 0.2);
+  outline-offset: 2px;
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+  .pagination {
+    gap: 0.25rem;
+    margin-top: 1.5rem;
+  }
+
+  .pagination button {
+    min-width: 2.25rem;
+    height: 2.25rem;
+    padding: 0 0.5rem;
+  }
+
+  .pagination button:first-child,
+  .pagination button:last-child {
+    font-size: 0;
+    padding: 0;
+    width: 2.25rem;
+  }
+
+  .pagination button:first-child::before {
+    content: "‹";
+    font-size: 1.25rem;
+  }
+
+  .pagination button:last-child::before {
+    content: "›";
+    font-size: 1.25rem;
+  }
+}
+
+.ellipsis {
+  min-width: 2.5rem;
+  height: 2.5rem;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  color: #64748b;
+  font-size: 0.875rem;
+  user-select: none;
+}

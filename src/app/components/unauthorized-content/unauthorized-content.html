@@ -1,0 +1,37 @@
+<div class="access-denied">
+  <div class="access-denied__content">
+
+    <div class="access-denied__icon">
+      <span class="material-symbols-outlined" style="font-size: 70px;">
+        block
+      </span>
+    </div>
+
+    <h1>Acesso restrito</h1>
+
+    <p class="access-denied__description">
+      Você não tem permissão para visualizar este conteúdo.
+    </p>
+
+    <div class="access-denied__info">
+      <i class="bi bi-info-circle"></i>
+      <div>
+        <strong>Por que estou vendo esta página?</strong>
+        <p>
+          Sua conta não possui as permissões necessárias
+          para acessar este recurso.
+        </p>
+      </div>
+    </div>
+
+    <button class="access-denied__button" (click)="goHome()">
+      <i class="bi bi-house"></i>
+      Voltar ao início
+    </button>
+
+    <span class="access-denied__code">
+      Código do erro: 403 · Forbidden
+    </span>
+
+  </div>
+</div>

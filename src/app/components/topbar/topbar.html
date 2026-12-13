@@ -1,0 +1,255 @@
+<header class="topbar">
+  <div class="topbar__inner">
+    <a
+      class="topbar__brand"
+      routerLink="/dashboard"
+      (click)="closeMenus()"
+      aria-label="Storager"
+      data-tour="brand"
+    >
+      <span class="topbar__logo-mark" aria-hidden="true">
+        <span class="material-symbols-outlined">warehouse</span>
+      </span>
+      <span class="topbar__brand-text">Storager</span>
+    </a>
+
+    <nav class="topbar__nav" aria-label="Principal">
+      <a
+        routerLink="/dashboard"
+        routerLinkActive="is-active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        class="topbar__link"
+        data-tour="nav-dashboard"
+        (click)="closeMenus()"
+      >
+        Dashboard
+      </a>
+      <a
+        routerLink="/estoque"
+        routerLinkActive="is-active"
+        class="topbar__link"
+        data-tour="nav-stock"
+        (click)="closeMenus()"
+      >
+        Estoque
+      </a>
+      <a
+        routerLink="/contagem"
+        routerLinkActive="is-active"
+        class="topbar__link"
+        data-tour="nav-counting"
+        (click)="closeMenus()"
+      >
+        Contagem
+      </a>
+      <a
+        routerLink="/historico"
+        routerLinkActive="is-active"
+        class="topbar__link"
+        data-tour="nav-history"
+        (click)="closeMenus()"
+      >
+        Histórico
+      </a>
+    </nav>
+
+    <div class="topbar__actions">
+      <div class="topbar__settings">
+        <button
+          class="topbar__action"
+          type="button"
+          data-tour="settings"
+          aria-haspopup="menu"
+          [attr.aria-expanded]="settingsOpen()"
+          (click)="toggleSettings($event)"
+        >
+          <span class="material-symbols-outlined" aria-hidden="true">settings</span>
+          <span class="topbar__action-label">Configurações</span>
+          <span
+            class="material-symbols-outlined topbar__chevron"
+            [class.is-open]="settingsOpen()"
+            aria-hidden="true"
+          >
+            expand_more
+          </span>
+        </button>
+
+        @if (settingsOpen()) {
+          <div class="topbar__dropdown" role="menu" aria-label="Configurações">
+            <a
+              routerLink="/configuracoes/empresa"
+              routerLinkActive="is-active"
+              role="menuitem"
+              class="topbar__dropdown-item"
+              (click)="closeMenus()"
+            >
+              <span class="material-symbols-outlined" aria-hidden="true">apartment</span>
+              Empresa
+            </a>
+            <a
+              routerLink="/configuracoes/categorias"
+              routerLinkActive="is-active"
+              role="menuitem"
+              class="topbar__dropdown-item"
+              (click)="closeMenus()"
+            >
+              <span class="material-symbols-outlined" aria-hidden="true">label</span>
+              Categorias
+            </a>
+            <a
+              routerLink="/configuracoes/usuarios"
+              routerLinkActive="is-active"
+              role="menuitem"
+              class="topbar__dropdown-item"
+              (click)="closeMenus()"
+            >
+              <span class="material-symbols-outlined" aria-hidden="true">group</span>
+              Usuários
+            </a>
+            <a
+              routerLink="/configuracoes/notificacoes"
+              routerLinkActive="is-active"
+              role="menuitem"
+              class="topbar__dropdown-item"
+              (click)="closeMenus()"
+            >
+              <span class="material-symbols-outlined" aria-hidden="true">notifications</span>
+              Notificações
+            </a>
+          </div>
+        }
+      </div>
+
+      @if (user(); as currentUser) {
+        <div class="topbar__user" data-tour="user">
+          <span class="topbar__avatar" aria-hidden="true">{{ initials() }}</span>
+          <span class="topbar__user-info">
+            <span class="topbar__user-name">{{ currentUser.name }}</span>
+            <span class="topbar__user-org">{{ currentUser.organization_name }}</span>
+          </span>
+        </div>
+      }
+
+      @if (user()) {
+        <button
+          class="topbar__icon-button"
+          type="button"
+          title="Sair"
+          data-tour="logout"
+          aria-label="Sair da conta"
+          (click)="doLogout()"
+        >
+          <span class="material-symbols-outlined" aria-hidden="true">logout</span>
+        </button>
+      }
+
+      <button
+        class="topbar__menu-toggle"
+        type="button"
+        data-tour="menu-toggle"
+        aria-label="Abrir menu de navegação"
+        [attr.aria-expanded]="mobileOpen()"
+        (click)="toggleMenu($event)"
+      >
+        <span class="material-symbols-outlined" aria-hidden="true">
+          {{ mobileOpen() ? 'close' : 'menu' }}
+        </span>
+      </button>
+    </div>
+
+    @if (mobileOpen()) {
+      <div class="topbar__mobile-panel">
+        <nav class="topbar__mobile-nav" aria-label="Principal">
+          <a
+            routerLink="/dashboard"
+            routerLinkActive="is-active"
+            class="topbar__mobile-link"
+            (click)="closeMenus()"
+          >
+            <span class="material-symbols-outlined" aria-hidden="true">dashboard</span>
+            Dashboard
+          </a>
+          <a
+            routerLink="/estoque"
+            routerLinkActive="is-active"
+            class="topbar__mobile-link"
+            (click)="closeMenus()"
+          >
+            <span class="material-symbols-outlined" aria-hidden="true">inventory_2</span>
+            Estoque
+          </a>
+          <a
+            routerLink="/contagem"
+            routerLinkActive="is-active"
+            class="topbar__mobile-link"
+            (click)="closeMenus()"
+          >
+            <span class="material-symbols-outlined" aria-hidden="true">fact_check</span>
+            Contagem
+          </a>
+          <a
+            routerLink="/historico"
+            routerLinkActive="is-active"
+            class="topbar__mobile-link"
+            (click)="closeMenus()"
+          >
+            <span class="material-symbols-outlined" aria-hidden="true">history</span>
+            Histórico
+          </a>
+        </nav>
+
+        <div class="topbar__mobile-divider" role="separator"></div>
+
+        <nav class="topbar__mobile-nav" aria-label="Configurações">
+          <span class="topbar__mobile-label">Configurações</span>
+          <a
+            routerLink="/configuracoes/empresa"
+            routerLinkActive="is-active"
+            class="topbar__mobile-link"
+            (click)="closeMenus()"
+          >
+            <span class="material-symbols-outlined" aria-hidden="true">apartment</span>
+            Empresa
+          </a>
+          <a
+            routerLink="/configuracoes/categorias"
+            routerLinkActive="is-active"
+            class="topbar__mobile-link"
+            (click)="closeMenus()"
+          >
+            <span class="material-symbols-outlined" aria-hidden="true">label</span>
+            Categorias
+          </a>
+          <a
+            routerLink="/configuracoes/usuarios"
+            routerLinkActive="is-active"
+            class="topbar__mobile-link"
+            (click)="closeMenus()"
+          >
+            <span class="material-symbols-outlined" aria-hidden="true">group</span>
+            Usuários
+          </a>
+          <a
+            routerLink="/configuracoes/notificacoes"
+            routerLinkActive="is-active"
+            class="topbar__mobile-link"
+            (click)="closeMenus()"
+          >
+            <span class="material-symbols-outlined" aria-hidden="true">notifications</span>
+            Notificações
+          </a>
+        </nav>
+
+        @if (user(); as currentUser) {
+          <div class="topbar__mobile-user">
+            <span class="topbar__avatar" aria-hidden="true">{{ initials() }}</span>
+            <span class="topbar__user-info">
+              <span class="topbar__user-name">{{ currentUser.name }}</span>
+              <span class="topbar__user-org">{{ currentUser.organization_name }}</span>
+            </span>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</header>

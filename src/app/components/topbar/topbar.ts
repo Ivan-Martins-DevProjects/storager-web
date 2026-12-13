@@ -1,0 +1,81 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  HostListener,
+  inject,
+  signal,
+} from '@angular/core';
+import { RouterLink, RouterLinkActive } from '@angular/router';
+import { AuthService } from '../../services/auth.service';
+
+@Component({
+  selector: 'app-topbar',
+  imports: [RouterLink, RouterLinkActive],
+  templateUrl: './topbar.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrl: './topbar.css',
+})
+export class Topbar {
+  private readonly auth = inject(AuthService);
+
+  protected readonly user = this.auth.user;
+  protected readonly settingsOpen = signal(false);
+  protected readonly mobileOpen = signal(false);
+
+  protected readonly initials = computed(() => {
+    const name = this.user()?.name?.trim() ?? '';
+
+    if (!name) {
+      return '?';
+    }
+
+    const parts = name.split(/\s+/);
+
+    if (parts.length === 1) {
+      return parts[0].charAt(0).toUpperCase();
+    }
+
+    return `${parts[0].charAt(0)}${parts[parts.length - 1].charAt(0)}`.toUpperCase();
+  });
+
+  @HostListener('document:click', ['$event'])
+  protected onDocumentClick(event: MouseEvent): void {
+    const target = event.target as HTMLElement | null;
+
+    if (!target?.closest('.topbar__settings')) {
+      this.settingsOpen.set(false);
+    }
+
+    if (!target?.closest('.topbar__menu-toggle') && !target?.closest('.topbar__mobile-panel')) {
+      this.mobileOpen.set(false);
+    }
+  }
+
+  @HostListener('document:keydown.escape')
+  protected onEscape(): void {
+    this.closeMenus();
+  }
+
+  protected toggleSettings(event: MouseEvent): void {
+    event.stopPropagation();
+    this.settingsOpen.update((open) => !open);
+    this.mobileOpen.set(false);
+  }
+
+  protected toggleMenu(event: MouseEvent): void {
+    event.stopPropagation();
+    this.mobileOpen.update((open) => !open);
+    this.settingsOpen.set(false);
+  }
+
+  protected closeMenus(): void {
+    this.settingsOpen.set(false);
+    this.mobileOpen.set(false);
+  }
+
+  protected doLogout(): void {
+    this.closeMenus();
+    this.auth.logout().subscribe();
+  }
+}

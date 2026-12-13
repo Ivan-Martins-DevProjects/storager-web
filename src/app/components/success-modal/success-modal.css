@@ -1,0 +1,110 @@
+:host {
+  --primary: #1b3a2d;
+  --secondary: #ffffff;
+}
+
+.success-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(15, 25, 19, 0.55);
+  backdrop-filter: blur(5px);
+  animation: fade-in 0.2s ease;
+}
+
+.success-modal {
+  position: relative;
+  width: 100%;
+  max-width: 400px;
+  padding: 36px 30px 30px;
+  background: var(--secondary);
+  border-radius: 18px;
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.18);
+  animation: modal-enter 0.25s ease;
+}
+
+.close-button {
+  position: absolute;
+  top: 14px;
+  right: 17px;
+  border: none;
+  background: transparent;
+  color: #89948d;
+  font-size: 27px;
+  cursor: pointer;
+}
+
+.success-icon {
+  width: 72px;
+  height: 72px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 22px;
+  border-radius: 50%;
+  background: #e8f1eb;
+  color: var(--primary);
+}
+
+.success-icon span {
+  font-size: 40px;
+  font-weight: 600;
+}
+
+.success-modal h2 {
+  margin: 0 0 12px;
+  color: var(--primary);
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.success-modal p {
+  margin: 0 auto 28px;
+  color: #7c8981;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.success-button {
+  width: 100%;
+  padding: 13px;
+  border: none;
+  border-radius: 9px;
+  background: var(--primary);
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.success-button:hover {
+  background: #254c3a;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modal-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}

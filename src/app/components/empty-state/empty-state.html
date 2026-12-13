@@ -1,0 +1,30 @@
+<section class="empty-state">
+  <div class="empty-state__visual">
+    <div class="empty-state__icon">
+      <span class="material-symbols-outlined" style="font-size: 120px;">
+        move_to_inbox
+      </span>
+    </div>
+
+  </div>
+
+  <div class="empty-state__content">
+    <span class="empty-state__label">
+      SEM REGISTROS
+    </span>
+
+    <h2>{{ title() }}</h2>
+
+    <p>{{ description() }}</p>
+
+    @if (actionLabel()) {
+    <button type="button" class="empty-state__action" (click)="action.emit()">
+      <span>{{ actionLabel() }}</span>
+
+      <span class="material-symbols-outlined">
+        arrow_forward
+      </span>
+    </button>
+    }
+  </div>
+</section>
