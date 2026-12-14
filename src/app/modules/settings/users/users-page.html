@@ -137,6 +137,18 @@
                 </div>
 
                 <div class="user-card__actions">
+                  @if (canResetTutorials()) {
+                    <button
+                      class="icon-btn"
+                      type="button"
+                      title="Redefinir tutoriais"
+                      (click)="resetUserTutorials(user)"
+                      [attr.aria-label]="'Redefinir tutoriais de ' + user.name"
+                    >
+                      <span class="material-symbols-outlined" aria-hidden="true">restart_alt</span>
+                    </button>
+                  }
+
                   @if (canUpdateUser()) {
                     <button
                       class="icon-btn"

@@ -113,6 +113,16 @@ export class UserAdminApiService {
     });
   }
 
+  resetUserTutorials(id: string) {
+    return this.http.patch<void>(
+      `/${id}/tutorials/reset`,
+      {},
+      {
+        context: context('user_service'),
+      },
+    );
+  }
+
   listGroups() {
     return this.http.get<{ items: RoleGroup[] }>('/list-all', {
       context: context('role_group_service'),
