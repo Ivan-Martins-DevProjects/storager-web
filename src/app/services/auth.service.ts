@@ -113,6 +113,34 @@ export class AuthService {
     return Boolean(user?.roles?.some((role) => roles.includes(role)));
   }
 
+  defaultRoute(): string {
+    if (this.hasRole('admin', 'dashboard-read')) {
+      return '/dashboard';
+    }
+
+    if (this.hasRole('admin', 'stock-reader')) {
+      return '/estoque';
+    }
+
+    if (this.hasRole('admin', 'counting-read')) {
+      return '/contagem';
+    }
+
+    if (this.hasRole('admin', 'category-read')) {
+      return '/configuracoes/categorias';
+    }
+
+    if (this.hasRole('admin', 'user-read')) {
+      return '/configuracoes/usuarios';
+    }
+
+    if (this.hasRole('admin')) {
+      return '/configuracoes/empresa';
+    }
+
+    return '/login';
+  }
+
   isTutorialPending(id: string): boolean {
     const user = this.user();
 

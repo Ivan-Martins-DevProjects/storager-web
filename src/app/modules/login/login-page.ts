@@ -45,7 +45,7 @@ export class LoginPage implements OnInit {
     this.loading.set(true);
     this.error.set(false);
     this.auth.login(this.email, this.password).subscribe({
-      next: () => this.router.navigate(['/dashboard']),
+      next: () => this.router.navigateByUrl(this.auth.defaultRoute()),
       error: (err) => {
         console.error('Login error:', err);
         this.error.set(true);
