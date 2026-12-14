@@ -23,6 +23,23 @@ export class Topbar {
   protected readonly settingsOpen = signal(false);
   protected readonly mobileOpen = signal(false);
 
+  protected readonly canSeeDashboard = computed(() => this.auth.hasRole('admin', 'dashboard-read'));
+  protected readonly canSeeStock = computed(() => this.auth.hasRole('admin', 'stock-reader'));
+  protected readonly canSeeCounting = computed(() => this.auth.hasRole('admin', 'counting-read'));
+  protected readonly canSeeHistory = computed(() => this.auth.hasRole('admin', 'counting-read'));
+  protected readonly canSeeOrganization = computed(() => this.auth.hasRole('admin'));
+  protected readonly canSeeCategories = computed(() => this.auth.hasRole('admin', 'category-read'));
+  protected readonly canSeeUsers = computed(() => this.auth.hasRole('admin', 'user-read'));
+  protected readonly canSeeNotifications = computed(() => this.auth.hasRole('admin'));
+  protected readonly canSeeSettings = computed(
+    () =>
+      this.canSeeOrganization() ||
+      this.canSeeCategories() ||
+      this.canSeeUsers() ||
+      this.canSeeNotifications(),
+  );
+  protected readonly homeLink = computed(() => this.auth.defaultRoute());
+
   protected readonly initials = computed(() => {
     const name = this.user()?.name?.trim() ?? '';
 
