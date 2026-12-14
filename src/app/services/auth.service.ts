@@ -2,6 +2,8 @@ import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { Observable, catchError, finalize, of, switchMap, tap } from 'rxjs';
+import { isAuthPlainRoute } from './auth.routes';
+import { SESSION_EXPIRED_EVENT } from './session.events';
 
 export interface TutorialStatus {
   id: string;
@@ -33,8 +35,18 @@ export class AuthService {
   readonly user = signal<User | null>(null);
 
   constructor() {
+    document.addEventListener(SESSION_EXPIRED_EVENT, this.onSessionExpired);
     this.me().subscribe({ error: () => this.user.set(null) });
   }
+
+  private readonly onSessionExpired = (): void => {
+    localStorage.removeItem('access_token');
+    this.user.set(null);
+
+    if (!isAuthPlainRoute(this.router.url)) {
+      void this.router.navigate(['/login'], { replaceUrl: true });
+    }
+  };
 
   me(): Observable<User> {
     return this.http.get<User>('/api/v1/auth/me').pipe(tap((u) => this.user.set(u)));
