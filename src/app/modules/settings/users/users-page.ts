@@ -58,6 +58,7 @@ export class UsersPage implements OnInit {
   protected readonly canCreateUser = computed(() => this.auth.hasRole('admin', 'user-create'));
   protected readonly canUpdateUser = computed(() => this.auth.hasRole('admin', 'user-update'));
   protected readonly canDeleteUser = computed(() => this.auth.hasRole('admin', 'user-delete'));
+  protected readonly canResetTutorials = computed(() => this.auth.hasRole('admin', 'user-update'));
   protected readonly canCreateGroup = computed(() =>
     this.auth.hasRole('admin', 'role-group-create'),
   );
@@ -293,6 +294,26 @@ export class UsersPage implements OnInit {
         this.loadUsers();
       },
       error: (err: HttpErrorResponse) => this.handleError('Erro ao excluir usuário', err),
+    });
+  }
+
+  protected resetUserTutorials(user: UserAdmin): void {
+    if (
+      !window.confirm(
+        `Redefinir os tutoriais de “${user.name}”? Eles voltarão a ser exibidos no próximo acesso.`,
+      )
+    ) {
+      return;
+    }
+
+    this.api.resetUserTutorials(user.id).subscribe({
+      next: () => {
+        this.successTitle.set('Tutoriais redefinidos');
+        this.successMessage.set(
+          `Os tutoriais de ${user.name} foram redefinidos e voltarão a aparecer no próximo acesso.`,
+        );
+      },
+      error: (err: HttpErrorResponse) => this.handleError('Erro ao redefinir tutoriais', err),
     });
   }
 
