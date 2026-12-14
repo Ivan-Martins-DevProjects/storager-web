@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="Storager">
+  <rect width="64" height="64" rx="14" fill="#1b3a2d"/>
+  <svg x="8" y="8" width="48" height="48" viewBox="0 -960 960 960" fill="#f5f3ee">
+    <path d="M160-200h80v-320h480v320h80v-426L480-754 160-626v426Zm-80 80v-560l400-160 400 160v560H640v-320H320v320H80Zm280 0v-80h80v80h-80Zm80-120v-80h80v80h-80Zm80 120v-80h80v80h-80ZM240-520h480-480Z"/>
+  </svg>
+</svg>
